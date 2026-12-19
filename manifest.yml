@@ -12,7 +12,7 @@ modules:
       resolver:
         function: resolver-2
       render: native
-      title: Issue panel
+      title: AgentAudit
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   function:
     - key: resolver
@@ -31,3 +31,6 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/3276299c-6d01-49a1-ac5d-1795ef670f3d
+permissions:
+  scopes:
+    - read:jira-work
