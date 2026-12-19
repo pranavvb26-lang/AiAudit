@@ -14,7 +14,9 @@ resolver.define('getText', () => {
 // S2 read-only Jira issue retrieval endpoint (uses Forge context issue key).
 resolver.define('getJiraIssueData', createGetJiraIssueDataHandler());
 
-// Phase 3 deterministic audit endpoint (Jira-only mode until GitHub provider is connected).
+// Phase 3 / Day 1 integration endpoint (Jira-only mode until GitHub provider is connected).
+// NOTE: Currently imports Person A's temporary src/core/audit.js because origin/feature/core-engine
+// (0a1a395) does not yet export Person B's authoritative runAudit().
 resolver.define('runAudit', createRunAuditHandler());
 
 export const handler = resolver.getDefinitions();
