@@ -1,0 +1,285 @@
+{
+  "normalParagraphs": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          { "type": "text", "text": "Users need a reliable login flow." }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          { "type": "text", "text": "First line" },
+          { "type": "hardBreak" },
+          { "type": "text", "text": "Second line" }
+        ]
+      }
+    ]
+  },
+  "standardAcceptanceCriteria": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [{ "type": "text", "text": "Context" }]
+      },
+      {
+        "type": "paragraph",
+        "content": [{ "type": "text", "text": "Background details before AC." }]
+      },
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [{ "type": "text", "text": "Acceptance Criteria" }]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "The user can log in successfully." }]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "Invalid credentials display an error." }]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "   " }]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [{ "type": "text", "text": "Out of Scope" }]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "SSO integration is deferred." }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "caseInsensitiveAndCheckbox": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": { "level": 3 },
+        "content": [{ "type": "text", "text": "  acceptance criteria  " }]
+      },
+      {
+        "type": "taskList",
+        "content": [
+          {
+            "type": "taskItem",
+            "attrs": { "state": "TODO" },
+            "content": [{ "type": "text", "text": "Reset password link expires after 1 hour." }]
+          },
+          {
+            "type": "taskItem",
+            "attrs": { "state": "DONE" },
+            "content": [{ "type": "text", "text": "Confirmation email is sent." }]
+          },
+          {
+            "type": "taskItem",
+            "attrs": { "state": "TODO" },
+            "content": [{ "type": "text", "text": "" }]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          { "type": "text", "text": "[ ] Audit log records the reset attempt." },
+          { "type": "hardBreak" },
+          { "type": "text", "text": "This plain note is not a criterion." }
+        ]
+      }
+    ]
+  },
+  "nestedLists": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [{ "type": "text", "text": "ACCEPTANCE CRITERIA" }]
+      },
+      {
+        "type": "orderedList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "Export produces a report." }]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [{ "type": "text", "text": "Includes timestamp header." }]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [{ "type": "text", "text": "Omits empty rows." }]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "Download starts immediately." }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "missingAcceptanceCriteria": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [{ "type": "text", "text": "Overview" }]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [{ "type": "text", "text": "Just an overview bullet." }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "unknownNodes": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "mysteryBanner",
+        "attrs": { "color": "blue" }
+      },
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [{ "type": "text", "text": "Acceptance Criteria" }]
+      },
+      {
+        "type": "unknownBlock",
+        "attrs": { "id": "abc-123" }
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  { "type": "text", "text": "Handle " },
+                  { "type": "inlineAlien", "attrs": { "x": 1 } },
+                  { "type": "text", "text": "safely." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "multipleTextNodes": {
+    "version": 1,
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": { "level": 2 },
+        "content": [
+          { "type": "text", "text": "Acceptance " },
+          { "type": "text", "text": "Criteria", "marks": [{ "type": "strong" }] }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  { "type": "text", "text": "Returns HTTP " },
+                  { "type": "text", "text": "401", "marks": [{ "type": "code" }] },
+                  { "type": "text", "text": " for " },
+                  { "type": "text", "text": "expired", "marks": [{ "type": "em" }] },
+                  { "type": "text", "text": " tokens." }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
