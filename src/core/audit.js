@@ -12,10 +12,10 @@ import {
 } from './rules.js';
 
 /**
- * Pure deterministic audit orchestrator implementing CONTRACT.md v1.0 section 3.
+ * Pure deterministic audit orchestrator implementing CONTRACT.md v1.1 section 3.
  *
  * Signature:
- *   runAudit(issueKey, { jira, provider }) -> Promise<AuditReport>
+ *   runAudit(issueKey, { jira, provider = null, now = () => new Date().toISOString() }) -> Promise<AuditReport>
  *
  * Purity guarantees:
  * - No Forge imports.
@@ -35,17 +35,15 @@ function toSourceError(error, defaultSource, fallbackMessage) {
       retryable: Boolean(normalized.retryable),
     };
   }
-  if (
-    error &&
-    typeof error === 'object' &&
-    (error.source === 'jira' || error.source === 'github') &&
-    SOURCE_ERROR_KIND.includes(error.kind)
-  ) {
+  if (error && typeof error === 'object') {
+    const resolvedSource =
+      error.source === 'jira' || error.source === 'github' ? error.source : defaultSource;
+    const validKind = SOURCE_ERROR_KIND.includes(error.kind);
     return {
-      source: error.source,
-      kind: error.kind,
+      source: resolvedSource,
+      kind: validKind ? error.kind : 'upstream_error',
       message: typeof error.message === 'string' ? error.message : fallbackMessage,
-      retryable: Boolean(error.retryable),
+      retryable: validKind ? Boolean(error.retryable) : false,
     };
   }
   return {
@@ -393,6 +391,15 @@ export async function runAudit(
         ciEvidenceIds,
       });
     }
+  } else if (linkedPrs.length > 0) {
+    // CONTRACT.md v1.1 §8: in Jira-only mode with a GitHub PR remote link, record
+    // the unconfigured provider explicitly as a non-retryable unreachable source error.
+    sourceErrors.push({
+      source: 'github',
+      kind: 'unreachable',
+      message: 'GitHub provider is not configured.',
+      retryable: false,
+    });
   }
 
   // Step 6: Extract criteria, evaluate C1-C6 and requirements, aggregate overall status.

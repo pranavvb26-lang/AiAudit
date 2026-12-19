@@ -233,8 +233,19 @@ test('missing GitHub evidence (Jira-only mode) produces MISSING and INCOMPLETE, 
   assert.equal(report.requirements[1].status, 'MISSING');
   assert.equal(report.requirements[2].status, 'MISSING');
   assert.equal(report.requirements[3].status, 'NEEDS_REVIEW');
-  assert.equal(report.claimChecks.find((c) => c.id === 'C1').status, 'VERIFIED');
+  assert.equal(report.claimChecks.find((c) => c.id === 'C1').status, 'MISSING');
+  assert.equal(report.claimChecks.find((c) => c.id === 'C2').status, 'NEEDS_REVIEW');
+  assert.equal(report.claimChecks.find((c) => c.id === 'C3').status, 'MISSING');
   assert.equal(report.claimChecks.find((c) => c.id === 'C4').status, 'MISSING');
+  assert.equal(report.claimChecks.find((c) => c.id === 'C5').status, 'MISSING');
+  assert.deepEqual(report.sourceErrors, [
+    {
+      source: 'github',
+      kind: 'unreachable',
+      message: 'GitHub provider is not configured.',
+      retryable: false,
+    },
+  ]);
   assert.deepEqual(report.counts, { verified: 0, missing: 3, contradicted: 0, needsReview: 1 });
   assert.equal(validateAuditReport(report).valid, true);
 });
@@ -410,4 +421,39 @@ test('report counts include requirements only and validateAuditReport catches ba
   const result = validateAuditReport(bad);
   assert.equal(result.valid, false);
   assert.ok(result.errors.length > 0);
+});
+
+test('v1.1 §4.3: thrown adapter error without source property maps using defaultSource and falls back for invalid kind', async () => {
+  const report = await runAudit('PROJ-142', {
+    jira: makeJira({
+      description: makeAdf([heading('Acceptance Criteria'), bulletList(['CI pipeline passes'])]),
+      remoteLinks: [{ id: '1', url: 'https://github.com/acme/app/pull/3', title: 'PR', relationship: 'implements' }],
+    }),
+    provider: {
+      parsePrUrl: makeProvider({}).parsePrUrl,
+      async getPr() {
+        const err = new Error('Temporary GitHub outage.');
+        err.kind = 'not_a_real_kind';
+        err.retryable = true;
+        throw err;
+      },
+      async getFiles() {
+        return [];
+      },
+      async getChecks() {
+        return { headSha: null, conclusion: 'inaccessible', checks: [] };
+      },
+    },
+    now: FIXED_NOW,
+  });
+
+  assert.deepEqual(report.sourceErrors, [
+    {
+      source: 'github',
+      kind: 'upstream_error',
+      message: 'Temporary GitHub outage.',
+      retryable: false,
+    },
+  ]);
+  assert.equal(validateAuditReport(report).valid, true);
 });

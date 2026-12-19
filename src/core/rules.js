@@ -239,27 +239,41 @@ export function evaluateClaimChecks({
   const primaryPrRecord = mergedPr || referencedPr || prRecords[0] || null;
   const allPrEvidenceIds = prRecords.map((record) => record.prEvidenceId).filter(Boolean);
 
-  // C1: pr_linked
-  const c1 = hasPrLink
-    ? {
-        id: 'C1',
-        name: 'pr_linked',
-        status: 'VERIFIED',
-        evidenceIds: jiraLinkEvidenceIds.slice(),
-        explanation:
-          linkedPrUrls.length === 1
-            ? 'One supported GitHub pull request is linked to the Jira issue.'
-            : `${linkedPrUrls.length} supported GitHub pull requests are linked to the Jira issue.`,
-        warning: null,
-      }
-    : {
-        id: 'C1',
-        name: 'pr_linked',
-        status: 'MISSING',
-        evidenceIds: [],
-        explanation: 'No supported GitHub pull request remote link was found on the Jira issue.',
-        warning: null,
-      };
+  // C1: pr_linked (CONTRACT.md v1.1 §8: in Jira-only mode, C1 is MISSING.)
+  let c1;
+  if (!githubProviderConfigured) {
+    c1 = {
+      id: 'C1',
+      name: 'pr_linked',
+      status: 'MISSING',
+      evidenceIds: hasPrLink ? jiraLinkEvidenceIds.slice() : [],
+      explanation: hasPrLink
+        ? 'GitHub provider is not configured; linked pull-request evidence could not be verified.'
+        : 'No supported GitHub pull request remote link was found on the Jira issue.',
+      warning: null,
+    };
+  } else if (hasPrLink) {
+    c1 = {
+      id: 'C1',
+      name: 'pr_linked',
+      status: 'VERIFIED',
+      evidenceIds: jiraLinkEvidenceIds.slice(),
+      explanation:
+        linkedPrUrls.length === 1
+          ? 'One supported GitHub pull request is linked to the Jira issue.'
+          : `${linkedPrUrls.length} supported GitHub pull requests are linked to the Jira issue.`,
+      warning: null,
+    };
+  } else {
+    c1 = {
+      id: 'C1',
+      name: 'pr_linked',
+      status: 'MISSING',
+      evidenceIds: [],
+      explanation: 'No supported GitHub pull request remote link was found on the Jira issue.',
+      warning: null,
+    };
+  }
 
   // C2: issue_reference
   let c2;

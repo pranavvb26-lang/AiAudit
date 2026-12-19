@@ -96,8 +96,20 @@ test('runAudit resolver returns Jira-only AuditReport with missing GitHub eviden
   assert.equal(result.report.requirements.length, 2);
   assert.equal(result.report.requirements[0].status, 'MISSING');
   assert.equal(result.report.requirements[1].status, 'MISSING');
-  assert.equal(result.report.claimChecks.find((c) => c.id === 'C1').status, 'VERIFIED');
+  assert.equal(result.report.claimChecks.find((c) => c.id === 'C1').status, 'MISSING');
+  assert.equal(result.report.claimChecks.find((c) => c.id === 'C2').status, 'NEEDS_REVIEW');
+  assert.equal(result.report.claimChecks.find((c) => c.id === 'C3').status, 'MISSING');
+  assert.equal(result.report.claimChecks.find((c) => c.id === 'C4').status, 'MISSING');
+  assert.equal(result.report.claimChecks.find((c) => c.id === 'C5').status, 'MISSING');
   assert.equal(result.report.claimChecks.find((c) => c.id === 'C6').status, 'NEEDS_REVIEW');
+  assert.deepEqual(result.report.sourceErrors, [
+    {
+      source: 'github',
+      kind: 'unreachable',
+      message: 'GitHub provider is not configured.',
+      retryable: false,
+    },
+  ]);
   assert.equal(validateAuditReport(result.report).valid, true);
 });
 
@@ -165,7 +177,7 @@ test('runAudit resolver rejects missing or malformed issue key without calling J
   assert.equal(result.error.code, 'INVALID_ISSUE_KEY');
 });
 
-test('runAudit resolver returns structured report with sourceError when issue returns 404', async () => {
+test('runAudit resolver returns ok: false and JIRA_ISSUE_UNAVAILABLE when issue returns 404 (CONTRACT v1.1 §3.1)', async () => {
   const jira = {
     async getIssue() {
       throw new JiraAdapterError({
@@ -178,12 +190,87 @@ test('runAudit resolver returns structured report with sourceError when issue re
     async getRemoteLinks() { throw new Error('must not be called'); },
     async getComments() { throw new Error('must not be called'); },
   };
-  const handler = createRunAuditHandler({ jira, provider: null });
+  let coreReturnedPartial = false;
+  const handler = createRunAuditHandler({
+    jira,
+    provider: null,
+    async runAuditFn(issueKey, deps) {
+      const { runAudit } = await import('../src/core/audit.js');
+      const partial = await runAudit(issueKey, deps);
+      coreReturnedPartial =
+        partial.overall === 'NO_CRITERIA' &&
+        partial.issueUrl === null &&
+        partial.sourceErrors[0]?.kind === 'not_found';
+      return partial;
+    },
+  });
   const result = await handler({ context: { extension: { issue: { key: 'PROJ-999' } } } });
 
+  assert.equal(coreReturnedPartial, true);
+  assert.equal(result.ok, false);
+  assert.equal(result.report, null);
+  assert.deepEqual(result.error, {
+    code: 'JIRA_ISSUE_UNAVAILABLE',
+    message: 'Jira issue PROJ-999 was not found.',
+  });
+  assert.deepEqual(result.meta, { mode: 'jira-only', githubConfigured: false });
+});
+
+test('runAudit resolver returns ok: false and safe JIRA_ISSUE_UNAVAILABLE when issue returns 403 (CONTRACT v1.1 §3.1)', async () => {
+  const jira = {
+    async getIssue() {
+      throw new JiraAdapterError({
+        kind: 'forbidden',
+        message: 'Insufficient permissions to read Jira issue PROJ-403.',
+        retryable: false,
+        statusCode: 403,
+      });
+    },
+    async getRemoteLinks() { throw new Error('must not be called'); },
+    async getComments() { throw new Error('must not be called'); },
+  };
+  const handler = createRunAuditHandler({ jira, provider: null });
+  const result = await handler({ context: { extension: { issue: { key: 'PROJ-403' } } } });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.report, null);
+  assert.deepEqual(result.error, {
+    code: 'JIRA_ISSUE_UNAVAILABLE',
+    message: 'Insufficient permissions to read Jira issue PROJ-403.',
+  });
+});
+
+test('Jira-only mode (provider: null) without PR link does NOT emit GitHub unreachable sourceError (CONTRACT v1.1 §8)', async () => {
+  const jira = {
+    async getIssue(key) {
+      return {
+        key,
+        url: `https://example.atlassian.net/browse/${key}`,
+        summary: 'No PR link yet',
+        status: { name: 'To Do', category: 'todo' },
+        description: {
+          type: 'doc',
+          version: 1,
+          content: [
+            { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Acceptance Criteria' }] },
+            {
+              type: 'bulletList',
+              content: [
+                { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'CI pipeline passes.' }] }] },
+              ],
+            },
+          ],
+        },
+      };
+    },
+    async getRemoteLinks() { return []; },
+    async getComments() { return []; },
+  };
+  const handler = createRunAuditHandler({ jira, provider: null });
+  const result = await handler({ context: { extension: { issue: { key: 'PROJ-10' } } } });
+
   assert.equal(result.ok, true);
-  assert.equal(result.report.overall, 'NO_CRITERIA');
-  assert.equal(result.report.issueUrl, null);
-  assert.equal(result.report.sourceErrors[0].kind, 'not_found');
+  assert.equal(result.report.claimChecks.find((c) => c.id === 'C1').status, 'MISSING');
+  assert.deepEqual(result.report.sourceErrors, []);
   assert.equal(validateAuditReport(result.report).valid, true);
 });

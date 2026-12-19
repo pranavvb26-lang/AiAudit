@@ -158,8 +158,37 @@ export function createRunAuditHandler({
       throw error;
     }
 
+    // Wrap jira.getIssue per CONTRACT v1.1 §3.1 so the resolver detects issue-retrieval
+    // failures without altering the core's §8 partial-report behavior.
+    let getIssueError = null;
+    const trackedJira = {
+      ...jira,
+      async getIssue(key) {
+        try {
+          return await jira.getIssue(key);
+        } catch (error) {
+          getIssueError = toSafeSourceError(error, `issue ${key}`);
+          throw error;
+        }
+      },
+    };
+
     try {
-      const report = await runAuditFn(issueKey, { jira, provider });
+      const report = await runAuditFn(issueKey, { jira: trackedJira, provider });
+      if (getIssueError) {
+        return {
+          ok: false,
+          report: null,
+          error: {
+            code: 'JIRA_ISSUE_UNAVAILABLE',
+            message: getIssueError.message,
+          },
+          meta: {
+            mode: provider ? 'full' : 'jira-only',
+            githubConfigured: Boolean(provider),
+          },
+        };
+      }
       return {
         ok: true,
         report,
