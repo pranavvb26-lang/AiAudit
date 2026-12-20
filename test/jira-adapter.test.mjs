@@ -214,7 +214,7 @@ test('getComments converts ADF comment body to plain text and omits accountId/em
       comments: [
         {
           id: 'comment-1',
-          created: '2026-12-19T10:00:00.000Z',
+          created: '2026-12-19T05:00:00.000-0500',
           author: {
             displayName: 'Example User',
             accountId: '123456:should-not-leak',

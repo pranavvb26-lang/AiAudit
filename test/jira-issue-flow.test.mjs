@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 
 import { createJiraAdapter } from '../src/adapters/jira.js';
 import { createRunAuditHandler } from '../src/resolvers/jira-issue-data.js';
-import { runAudit as tempRunAudit } from '../src/core/audit.js';
-import { validateAuditReport } from '../src/core/validate.js';
+import { runAudit as authoritativeRunAudit } from '../src/core/run-audit.js';
+import { validateAuditReport } from '../src/core/schema.js';
 
 function fakeRoute(strings, ...values) {
   let out = '';
@@ -121,7 +121,7 @@ test('issue-key flow: Forge context key reaches resolver -> Jira adapter -> runA
           return captured.comments;
         },
       };
-      return tempRunAudit(receivedKey, {
+      return authoritativeRunAudit(receivedKey, {
         jira: spyJira,
         provider: deps.provider,
         now: () => '2026-12-19T14:00:00.000Z',
@@ -181,7 +181,7 @@ test('issue-key flow: Forge context key reaches resolver -> Jira adapter -> runA
       retryable: false,
     },
   ]);
-  assert.equal(validateAuditReport(result.report).valid, true);
+  assert.deepEqual(validateAuditReport(result.report), []);
 });
 
 test('issue-key flow: fatal Jira errors (401, 403, 404, 429, 500, network) return JIRA_ISSUE_UNAVAILABLE envelope', async () => {

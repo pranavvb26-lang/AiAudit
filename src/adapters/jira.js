@@ -120,6 +120,22 @@ function normalizeStatusCategory(rawCategoryKey) {
 }
 
 /**
+ * Normalizes a Jira timestamp string (e.g. "2026-12-19T08:53:46.807-0500") to a
+ * strict UTC ISO-8601 string ending in "Z" as expected by CONTRACT.md v1.1 and
+ * the core engine's `isIsoUtc()` check. Returns null if missing or invalid.
+ */
+function normalizeIsoUtc(value) {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return null;
+  }
+  const parsed = Date.parse(value);
+  if (!Number.isFinite(parsed)) {
+    return null;
+  }
+  return new Date(parsed).toISOString();
+}
+
+/**
  * Builds the human-facing Jira browse URL from the REST response `self` URL origin.
  * Returns null if `self` is missing or invalid rather than inventing a host.
  */
@@ -402,7 +418,7 @@ export function createJiraAdapter({
           return {
             id: comment.id !== null && comment.id !== undefined ? String(comment.id) : null,
             body: extractCommentPlainText(comment.body),
-            createdAt: typeof comment.created === 'string' ? comment.created : null,
+            createdAt: normalizeIsoUtc(comment.created),
             author: typeof author.displayName === 'string' ? author.displayName : null,
           };
         });

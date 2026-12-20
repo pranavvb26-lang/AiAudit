@@ -4,7 +4,7 @@ import {
   createJiraAdapter,
   normalizeIssueKey,
 } from '../adapters/jira.js';
-import { runAudit as defaultRunAudit } from '../core/audit.js';
+import { runAudit as defaultRunAudit } from '../core/run-audit.js';
 
 /**
  * Converts a caught error into a safe CONTRACT.md section 8 source error without

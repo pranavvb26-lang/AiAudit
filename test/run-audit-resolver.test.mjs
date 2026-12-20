@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { JiraAdapterError, createJiraAdapter } from '../src/adapters/jira.js';
 import { createRunAuditHandler } from '../src/resolvers/jira-issue-data.js';
-import { validateAuditReport } from '../src/core/validate.js';
+import { validateAuditReport } from '../src/core/schema.js';
 
 function fakeRoute(strings, ...values) {
   let out = '';
@@ -110,7 +110,7 @@ test('runAudit resolver returns Jira-only AuditReport with missing GitHub eviden
       retryable: false,
     },
   ]);
-  assert.equal(validateAuditReport(result.report).valid, true);
+  assert.deepEqual(validateAuditReport(result.report), []);
 });
 
 test('runAudit resolver preserves issue criteria when remote links fail with 403', async () => {
@@ -158,7 +158,7 @@ test('runAudit resolver preserves issue criteria when remote links fail with 403
   assert.equal(result.report.requirements[0].status, 'MISSING');
   assert.equal(result.report.sourceErrors.length, 1);
   assert.equal(result.report.sourceErrors[0].kind, 'forbidden');
-  assert.equal(validateAuditReport(result.report).valid, true);
+  assert.deepEqual(validateAuditReport(result.report), []);
 });
 
 test('runAudit resolver rejects missing or malformed issue key without calling Jira', async () => {
@@ -195,7 +195,7 @@ test('runAudit resolver returns ok: false and JIRA_ISSUE_UNAVAILABLE when issue 
     jira,
     provider: null,
     async runAuditFn(issueKey, deps) {
-      const { runAudit } = await import('../src/core/audit.js');
+      const { runAudit } = await import('../src/core/run-audit.js');
       const partial = await runAudit(issueKey, deps);
       coreReturnedPartial =
         partial.overall === 'NO_CRITERIA' &&
@@ -272,5 +272,5 @@ test('Jira-only mode (provider: null) without PR link does NOT emit GitHub unrea
   assert.equal(result.ok, true);
   assert.equal(result.report.claimChecks.find((c) => c.id === 'C1').status, 'MISSING');
   assert.deepEqual(result.report.sourceErrors, []);
-  assert.equal(validateAuditReport(result.report).valid, true);
+  assert.deepEqual(validateAuditReport(result.report), []);
 });
