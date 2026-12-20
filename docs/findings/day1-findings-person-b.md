@@ -62,3 +62,25 @@ Status as of 20 December 2026. Commit hashes refer to origin branches.
 
 \- PR from core into main.
 
+
+
+\## Independent S4 and real-issue results (3.4.0)
+
+
+
+\- MOBL-58 report: PASS. INCOMPLETE, two MISSING criteria, C1/C3/C4/C5 MISSING, C2/C6 NEEDS\_REVIEW, nothing CONTRADICTED. GitHub unreachable source error recorded.
+
+\- MOBL-57 report: PASS. NO\_CRITERIA, zero counts, supported-format recommendation shown.
+
+\- "Current issue: MOBL-58" line: PASS (screenshot).
+
+\- Loading state (spinner, "Running deterministic Jira audit…"): PASS (screenshot).
+
+\- Run Audit disabled while loading or without a key: PENDING (fresh-panel capture not yet taken).
+
+\- "Loading Jira issue context..." line on fresh load: PENDING.
+
+\- Re-run Audit and Retry Audit disabled conditions (from A's observation): NOT YET TESTED by Person B.
+
+\- Screenshots: image 1 (loading spinner), image 2 (C4–C6 and evidence), image 3 (delivery and claim checks), image 4 (report header and counts), plus the MOBL-58 "Current issue" screenshot.
+
