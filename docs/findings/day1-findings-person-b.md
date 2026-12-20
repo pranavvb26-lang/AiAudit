@@ -84,3 +84,21 @@ Status as of 20 December 2026. Commit hashes refer to origin branches.
 
 \- Screenshots: image 1 (loading spinner), image 2 (C4–C6 and evidence), image 3 (delivery and claim checks), image 4 (report header and counts), plus the MOBL-58 "Current issue" screenshot.
 
+## Day 1 closure (Person B)
+
+
+
+\- Core runAudit merged into feature/core-engine as a5dc271. Integrated on feature/forge-jira as 34c7fbe; core blobs match.
+
+\- Panel fix merged into feature/forge-jira as eb79e62 (PR #5). Deployed as AgentAudit 3.4.0.
+
+\- Live, MOBL-58: report INCOMPLETE, MISSING not FAILED, GitHub unreachable recorded. Current issue line shown. Run Audit enabled once the key is present (screen recording).
+
+\- Live, MOBL-57: report NO\_CRITERIA, supported-format recommendation shown.
+
+\- Observation gap to Day 2: "Loading Jira issue context..." and the disabled state while context loads. Code verified on origin (isContextLoading; isDisabled={isContextLoading || !issueKey || isLoading}). Not observable live because the context resolves faster than the frame can be captured.
+
+\- Observation carried from Person A: Re-run Audit and Retry Audit do not both enforce the loading and missing-key conditions. Day 2 UI item.
+
+\- Carried to Day 2: GitHub adapter (PR #4, draft, f4372af), contract-scenario tests (CONTRACT §12).
+
