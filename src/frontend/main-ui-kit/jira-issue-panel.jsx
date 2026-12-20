@@ -13,6 +13,7 @@ import ForgeReconciler, {
   Stack,
   Strong,
   Text,
+  useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -211,7 +212,15 @@ function ReportView({ report, meta, onRunAudit, loading }) {
 }
 
 const App = () => {
+  const context = useProductContext();
+  const isContextLoading = context === undefined;
+  const rawIssueKey = context?.extension?.issue?.key;
+  const issueKey =
+    typeof rawIssueKey === 'string' && rawIssueKey.trim().length > 0
+      ? rawIssueKey.trim()
+      : null;
   const [loading, setLoading] = useState(false);
+  const isLoading = loading;
   const [report, setReport] = useState(null);
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
@@ -276,15 +285,34 @@ const App = () => {
   }
 
   return (
+    <>
+      {isContextLoading && (
+        <Inline space="space.100" alignBlock="center">
+          <Spinner size="small" />
+          <Text>Loading Jira issue context...</Text>
+        </Inline>
+      )}
+      {issueKey ? (
+        <Inline space="space.100" alignBlock="center">
+          <Text>Current issue:</Text>
+          <Lozenge>{issueKey}</Lozenge>
+        </Inline>
+      ) : (
+        !isContextLoading && (
+          <SectionMessage appearance="warning" title="Issue context unavailable" />
+        )
+      )}
     <EmptyState
       header="AgentAudit Evidence Check"
       description="Run a read-only deterministic audit against this Jira issue's acceptance criteria, remote links, and comments."
       primaryAction={
-        <Button appearance="primary" onClick={handleRunAudit}>
+        <Button appearance="primary" onClick={handleRunAudit}
+          isDisabled={isContextLoading || !issueKey || isLoading}>
           Run Audit
         </Button>
       }
     />
+    </>
   );
 };
 
