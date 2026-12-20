@@ -219,13 +219,14 @@ const App = () => {
     typeof rawIssueKey === 'string' && rawIssueKey.trim().length > 0
       ? rawIssueKey.trim()
       : null;
-  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const isLoading = loading;
   const [report, setReport] = useState(null);
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
 
   const handleRunAudit = async () => {
-    setIsLoading(true);
+    setLoading(true);
     setError(null);
     try {
       const response = await invoke('runAudit');
@@ -244,46 +245,27 @@ const App = () => {
       setReport(null);
       setError('Failed to invoke the AgentAudit backend. Please retry.');
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const contextStatus = isContextLoading ? (
-    <Inline space="space.100" alignBlock="center">
-      <Spinner size="small" /><Text>Loading Jira issue context...</Text>
-    </Inline>
-  ) : issueKey ? (
-    <Inline space="space.100" alignBlock="center">
-      <Text>Current issue:</Text>
-      <Lozenge>{issueKey}</Lozenge>
-    </Inline>
-  ) : (
-    <SectionMessage appearance="warning" title="Issue context unavailable" />
-  );
-  const auditDisabled = isContextLoading || !issueKey || isLoading;
-
-  if (isLoading) {
+  if (loading) {
     return (
-      <Stack space="space.200">
-        {contextStatus}
-        <Inline space="space.100" alignBlock="center">
-          <Spinner size="small" />
-          <Text>Running deterministic Jira audit...</Text>
-        </Inline>
-      </Stack>
+      <Inline space="space.100" alignBlock="center">
+        <Spinner size="small" />
+        <Text>Running deterministic Jira audit...</Text>
+      </Inline>
     );
   }
 
   if (error) {
     return (
       <Stack space="space.150">
-        {contextStatus}
         <SectionMessage appearance="error" title="Audit failed">
           <Text>{error}</Text>
         </SectionMessage>
         <Box>
-          <Button appearance="primary" onClick={handleRunAudit}
-            isDisabled={auditDisabled}>
+          <Button appearance="primary" onClick={handleRunAudit}>
             Retry Audit
           </Button>
         </Box>
@@ -293,32 +275,44 @@ const App = () => {
 
   if (report) {
     return (
-      <Stack space="space.200">
-        {contextStatus}
-        <ReportView
-          report={report}
-          meta={meta}
-          onRunAudit={handleRunAudit}
-          loading={auditDisabled}
-        />
-      </Stack>
+      <ReportView
+        report={report}
+        meta={meta}
+        onRunAudit={handleRunAudit}
+        loading={loading}
+      />
     );
   }
 
   return (
-    <Stack space="space.200">
-      {contextStatus}
-      <EmptyState
-        header="AgentAudit Evidence Check"
-        description="Run a read-only deterministic audit against this Jira issue's acceptance criteria, remote links, and comments."
-        primaryAction={
-          <Button appearance="primary" onClick={handleRunAudit}
-            isDisabled={auditDisabled}>
-            Run Audit
-          </Button>
-        }
-      />
-    </Stack>
+    <>
+      {isContextLoading && (
+        <Inline space="space.100" alignBlock="center">
+          <Spinner size="small" />
+          <Text>Loading Jira issue context...</Text>
+        </Inline>
+      )}
+      {issueKey ? (
+        <Inline space="space.100" alignBlock="center">
+          <Text>Current issue:</Text>
+          <Lozenge>{issueKey}</Lozenge>
+        </Inline>
+      ) : (
+        !isContextLoading && (
+          <SectionMessage appearance="warning" title="Issue context unavailable" />
+        )
+      )}
+    <EmptyState
+      header="AgentAudit Evidence Check"
+      description="Run a read-only deterministic audit against this Jira issue's acceptance criteria, remote links, and comments."
+      primaryAction={
+        <Button appearance="primary" onClick={handleRunAudit}
+          isDisabled={isContextLoading || !issueKey || isLoading}>
+          Run Audit
+        </Button>
+      }
+    />
+    </>
   );
 };
 
