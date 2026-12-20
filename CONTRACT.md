@@ -1,6 +1,6 @@
 # AgentAudit --- MVP Technical Contract Freeze
 
-**Version:** 1.0\
+**Version:** 1.1 (supersedes 1.0)\
 **Date:** 19 December 2026\
 **Status:** Consolidated contract for implementation\
 **Approval note:** Person B's approval is reported by Person A. This
@@ -43,7 +43,7 @@ Jira issue panel.
 ``` text
 Jira issue panel (existing Forge UI)
         |
-        | invoke("runAudit", { issueKey })
+        | invoke("runAudit")
         v
 Existing issue-panel resolver (Person A)
         |
@@ -61,6 +61,9 @@ Jira adapter (Person A)     GitHub adapter (Person B)
                     v
         Jira issue panel renders report
 ```
+
+The panel sends no payload. The resolver reads the issue key from Forge
+context (section 11), so the client cannot choose the issue to audit.
 
 ### File ownership
 
@@ -109,7 +112,7 @@ report even when one evidence source fails.
 ## 3. Public core interface
 
 ``` js
-async function runAudit(issueKey, { jira, provider }) {
+async function runAudit(issueKey, { jira, provider = null, now = () => new Date().toISOString() } = {}) {
   // Returns Promise<AuditReport>
 }
 ```
@@ -119,12 +122,37 @@ async function runAudit(issueKey, { jira, provider }) {
 -   `provider`: injected GitHub evidence provider. The implementation is
     `github.js`; the dependency slot is named `provider` so another
     provider can be substituted later without changing the core
-    signature.
+    signature. May be `null` or omitted; the audit then runs in Jira-only
+    mode (section 8).
+-   `now`: optional clock function. Tests use it to produce deterministic
+    `generatedAt` values.
 -   The function is asynchronous and returns an `AuditReport`.
 -   It does not throw for ordinary upstream/API failures. Those are
     represented in `sourceErrors`.
 -   Invalid caller input or a programming error may throw; do not
     disguise programmer errors as source outages.
+
+### 3.1 Resolver response envelope
+
+The Jira issue-panel resolver (not the core) wraps the result:
+
+``` js
+{
+  ok: boolean,
+  report: AuditReport | null,
+  error: { code: string, message: string } | null
+}
+```
+
+-   `ok: true` whenever a report was produced, including partial reports
+    with `sourceErrors`.
+-   `ok: false`, `report: null` only when the Jira issue itself could not
+    be retrieved, meaning `jira.getIssue` failed. The resolver detects
+    this by wrapping the Jira adapter and recording whether `getIssue`
+    threw. The core still returns a partial report in that case, as
+    section 8 requires.
+-   For that case, `error.code` is `JIRA_ISSUE_UNAVAILABLE`. `error.message`
+    is safe to show to users and contains no secrets or response bodies.
 
 ## 4. Adapter interfaces
 
@@ -179,7 +207,7 @@ parse it. - `status.category` is normalized to the values above; if
 unknown, use `"unknown"`. - Comments are returned oldest-to-newest or in
 any order; the core sorts by `createdAt`. - Optional unavailable fields
 are `null` or omitted consistently; do not invent values. - Jira adapter
-reports failures using the common adapter error format in section 8.
+throws failures in the format defined in section 4.3.
 
 ### 4.2 GitHub provider adapter
 
@@ -242,7 +270,23 @@ the current result. - Normalize GitHub check outcomes to `success`,
 `failure`, `timed_out`, and `cancelled`. - `skipped` and `neutral`
 checks do not count as successful or failed evidence. If no meaningful
 checks remain, classify as `none`. - The adapter performs I/O and
-normalization only. It does not assign requirement statuses.
+normalization only. It does not assign requirement statuses. It throws
+failures in the format defined in section 4.3.
+
+### 4.3 Adapter error format
+
+Adapters (Jira and GitHub) report a failed request by throwing an `Error`
+with these properties:
+
+-   `kind`: one of the six `SOURCE_ERROR_KIND` values (section 6.1).
+-   `retryable`: boolean.
+-   `message`: short, safe text. Never include tokens, authorization
+    headers or response bodies.
+
+The core converts each thrown error into a `sourceErrors` entry
+`{ source, kind, message, retryable }`. If `kind` is missing or not a
+permitted value, the core uses `upstream_error` with `retryable: false`.
+Adapters never return error wrapper objects in place of data.
 
 ## 5. Acceptance-criteria extraction
 
@@ -502,9 +546,18 @@ Exact source error shape:
 -   Never include secrets, access tokens, or authorization headers in
     `message`.
 -   API errors never directly produce `CONTRADICTED`.
--   If GitHub is unavailable, preserve the Jira-derived report, mark
-    affected checks/requirements `MISSING` or `NEEDS_REVIEW` as
-    applicable, and add a `sourceErrors` entry.
+-   If no provider is configured (`provider` is `null` or omitted), the
+    audit runs in Jira-only mode:
+    -   C1, C3, C4 and C5 are `MISSING`; C2 is `NEEDS_REVIEW`. C6 is still
+        evaluated from Jira comments.
+    -   `ci_pass`, `test_coverage` and `delivery` requirements are
+        `MISSING`; `behavioural` requirements are `NEEDS_REVIEW`.
+    -   If the issue has a GitHub pull-request remote link, add a
+        `sourceErrors` entry `{ source: "github", kind: "unreachable",
+        message: "GitHub provider is not configured.", retryable: false }`.
+-   If GitHub is configured but a call fails, preserve the Jira-derived
+    report, mark the affected checks and requirements `MISSING` (never
+    `CONTRADICTED`), and add a `sourceErrors` entry.
 -   If Jira issue retrieval fails, return a structured partial report
     with the requested `issueKey`, `issueUrl: null` if unknown, empty
     arrays where data is unavailable, and the Jira source error. Do not
@@ -583,8 +636,8 @@ For `NO_CRITERIA`, all four counts are zero.
 
 ## 11. Frontend contract
 
-The issue-panel frontend: - Invokes the resolver with the current Jira
-issue key. - Receives an `AuditReport`. - Renders `overall`, counts,
+The issue-panel frontend: - Invokes the resolver without a payload. The
+resolver obtains the issue key from Forge context. - Receives an `AuditReport`. - Renders `overall`, counts,
 requirements, claim checks, evidence, source errors and
 recommendations. - Must not recalculate statuses, counts, or overall
 aggregation. - Must clearly distinguish `MISSING`, `NEEDS_REVIEW`, and
@@ -772,4 +825,13 @@ aggregation rules, - read/write permissions, - ownership boundaries,
 must be agreed by both developers and recorded in a versioned contract
 update before implementation depends on it.
 
-**End of AgentAudit MVP Technical Contract v1.0**
+## Change log
+
+-   **v1.1:** section 3 signature (`provider` optional, `now` added);
+    section 3.1 resolver envelope; section 4.1 and 4.2 error references;
+    new section 4.3 adapter error format; section 8 Jira-only rule and
+    narrowed GitHub-failure rule; section 2 and section 11 invocation aligned
+    to a no-payload `invoke("runAudit")`. No other sections changed. The report
+    `auditVersion` stays `"1.0"`.
+
+**End of AgentAudit MVP Technical Contract v1.1**
