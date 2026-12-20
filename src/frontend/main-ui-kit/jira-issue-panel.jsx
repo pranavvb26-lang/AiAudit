@@ -13,6 +13,7 @@ import ForgeReconciler, {
   Stack,
   Strong,
   Text,
+  useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -211,13 +212,20 @@ function ReportView({ report, meta, onRunAudit, loading }) {
 }
 
 const App = () => {
-  const [loading, setLoading] = useState(false);
+  const context = useProductContext();
+  const isContextLoading = context === undefined;
+  const rawIssueKey = context?.extension?.issue?.key;
+  const issueKey =
+    typeof rawIssueKey === 'string' && rawIssueKey.trim().length > 0
+      ? rawIssueKey.trim()
+      : null;
+  const [isLoading, setIsLoading] = useState(false);
   const [report, setReport] = useState(null);
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
 
   const handleRunAudit = async () => {
-    setLoading(true);
+    setIsLoading(true);
     setError(null);
     try {
       const response = await invoke('runAudit');
@@ -236,27 +244,46 @@ const App = () => {
       setReport(null);
       setError('Failed to invoke the AgentAudit backend. Please retry.');
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   };
 
-  if (loading) {
+  const contextStatus = isContextLoading ? (
+    <Inline space="space.100" alignBlock="center">
+      <Spinner size="small" /><Text>Loading Jira issue context...</Text>
+    </Inline>
+  ) : issueKey ? (
+    <Inline space="space.100" alignBlock="center">
+      <Text>Current issue:</Text>
+      <Lozenge>{issueKey}</Lozenge>
+    </Inline>
+  ) : (
+    <SectionMessage appearance="warning" title="Issue context unavailable" />
+  );
+  const auditDisabled = isContextLoading || !issueKey || isLoading;
+
+  if (isLoading) {
     return (
-      <Inline space="space.100" alignBlock="center">
-        <Spinner size="small" />
-        <Text>Running deterministic Jira audit...</Text>
-      </Inline>
+      <Stack space="space.200">
+        {contextStatus}
+        <Inline space="space.100" alignBlock="center">
+          <Spinner size="small" />
+          <Text>Running deterministic Jira audit...</Text>
+        </Inline>
+      </Stack>
     );
   }
 
   if (error) {
     return (
       <Stack space="space.150">
+        {contextStatus}
         <SectionMessage appearance="error" title="Audit failed">
           <Text>{error}</Text>
         </SectionMessage>
         <Box>
-          <Button appearance="primary" onClick={handleRunAudit}>
+          <Button appearance="primary" onClick={handleRunAudit}
+            isDisabled={auditDisabled}>
             Retry Audit
           </Button>
         </Box>
@@ -266,25 +293,32 @@ const App = () => {
 
   if (report) {
     return (
-      <ReportView
-        report={report}
-        meta={meta}
-        onRunAudit={handleRunAudit}
-        loading={loading}
-      />
+      <Stack space="space.200">
+        {contextStatus}
+        <ReportView
+          report={report}
+          meta={meta}
+          onRunAudit={handleRunAudit}
+          loading={auditDisabled}
+        />
+      </Stack>
     );
   }
 
   return (
-    <EmptyState
-      header="AgentAudit Evidence Check"
-      description="Run a read-only deterministic audit against this Jira issue's acceptance criteria, remote links, and comments."
-      primaryAction={
-        <Button appearance="primary" onClick={handleRunAudit}>
-          Run Audit
-        </Button>
-      }
-    />
+    <Stack space="space.200">
+      {contextStatus}
+      <EmptyState
+        header="AgentAudit Evidence Check"
+        description="Run a read-only deterministic audit against this Jira issue's acceptance criteria, remote links, and comments."
+        primaryAction={
+          <Button appearance="primary" onClick={handleRunAudit}
+            isDisabled={auditDisabled}>
+            Run Audit
+          </Button>
+        }
+      />
+    </Stack>
   );
 };
 
