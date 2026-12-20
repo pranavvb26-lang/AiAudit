@@ -105,13 +105,13 @@ function mapGitHubRequestError(error) {
   }
 
   const code = error?.code ?? error?.cause?.code ?? null;
+  const message = typeof error?.message === 'string' ? error.message : '';
+  const NETWORK_MESSAGE_PATTERN =
+    /(timeout|timed out|network|econn|enotfound|etimedout|fetch failed|socket)/i;
   const isNetworkOrTimeout =
     error?.name === 'AbortError' ||
     (typeof code === 'string' && NETWORK_ERROR_CODES.has(code)) ||
-    (typeof error?.message === 'string' &&
-      /\b(timeout|timed out|network|econn|enotfound|etimedout|fetch failed)\b/i.test(
-        error.message
-      ));
+    NETWORK_MESSAGE_PATTERN.test(message);
 
   if (isNetworkOrTimeout) {
     return createAdapterError(
@@ -120,7 +120,6 @@ function mapGitHubRequestError(error) {
       'GitHub API unreachable due to network or timeout error.'
     );
   }
-
   if (
     error &&
     typeof error.kind === 'string' &&
