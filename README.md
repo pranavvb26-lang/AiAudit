@@ -124,7 +124,7 @@ forge lint --non-interactive
 git diff --check
 ```
 
-The test suite (`150/150` passing on `main`) covers ADF criteria extraction, criterion classification, C1–C6 deterministic rules, overall aggregation, report schema validation, Jira adapter/resolver flows, the GitHub adapter, the Forge GitHub transport wrapper, the `audit-work-item` Rovo action, and end-to-end `CONTRACT.md` v1.1 scenarios.
+The test suite (`159/159` passing on `main`) covers ADF criteria extraction, criterion classification, C1–C6 deterministic rules, overall aggregation, report schema validation, Jira adapter/resolver flows, the GitHub adapter, the Forge GitHub transport wrapper, the `audit-work-item` Rovo action, and end-to-end `CONTRACT.md` v1.1 scenarios.
 
 ## Live Demo Scenarios (`agentaudit-demo`)
 
