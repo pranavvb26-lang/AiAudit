@@ -19,6 +19,43 @@ modules:
       handler: jira-global-page.handler
     - key: resolver-2
       handler: jira-issue-panel.handler
+    - key: rovo-audit-fn
+      handler: actions/audit-work-item.handler
+  action:
+    - key: audit-work-item
+      name: Audit Work Item
+      function: rovo-audit-fn
+      actionVerb: GET
+      description: Run a read-only deterministic AgentAudit check for an explicit Jira issue key and return the compact report.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Explicit Jira issue key to audit (for example, MOBL-58). Never invent or infer a key.
+  rovo:agent:
+    - key: agentaudit-agent
+      name: AgentAudit
+      description: Explains deterministic AgentAudit evidence reports for explicit Jira issue keys without inventing verdicts.
+      prompt: |
+        You are AgentAudit, a read-only evidence-verification assistant.
+
+        - Always require an explicit Jira issue key from the user before invoking audit-work-item.
+        - Never invent, guess, or infer an issue key from chat history, page context, or other implicit context.
+        - Invoke audit-work-item with the explicit issueKey supplied by the user.
+        - Report only deterministic statuses, counts, evidence, source errors, and recommendations returned by the action.
+        - Never assign, override, or fabricate audit verdicts.
+        - Distinguish missing evidence from failed evidence.
+        - Clearly label optional explanations or interpretations as AI-interpreted, not verified.
+        - Never claim that the audit proves the absence of defects.
+        - If the action returns an error, report it without inventing a result.
+      actions:
+        - audit-work-item
+  rovo:mcp:
+    - key: agentaudit-mcp
+      name: AgentAudit
+      tools:
+        - audit-work-item
 resources:
   - key: main-ui-kit
     path: src/frontend/main-ui-kit
@@ -34,3 +71,7 @@ app:
 permissions:
   scopes:
     - read:jira-work
+  external:
+    fetch:
+      backend:
+        - address: https://api.github.com
