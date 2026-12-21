@@ -140,7 +140,8 @@ Each issue carries the acceptance criteria `CI pipeline passes.` and `Pull reque
 - **Linked PR:** [`agentaudit-demo#4`](https://github.com/pranavvb26-lang/agentaudit-demo/pull/4) (`MERGED`)
 - **PR head SHA:** `587642abed9bd3c27601a7545d43930cfe807228`
 - **CI run:** [`test` CheckRun `156909205520` (`success`)](https://github.com/pranavvb26-lang/agentaudit-demo/actions/runs/50839960151/job/156909205520)
-- **Result:** `VERIFIED`, `2/2` acceptance criteria (reported from the **Jira issue panel**; production `rovo-audit-fn` logs have not yet recorded a fresh post-remote-link Rovo run).
+- **Jira issue panel result:** `VERIFIED`, `2/2` acceptance criteria.
+- **Production Rovo Forge log result (`audit-work-item`):** `VERIFIED`, `2/2` acceptance criteria (`ok: true`, `mode: "full"`, `githubConfigured: true`, `verified: 2`, `missing: 0`, `contradicted: 0`, `needsReview: 0`, `claimCheckCount: 6`, `evidenceCount: 3`, `sourceErrors: []`), invocation `a8e0ce54-7a3a-492a-98e8-99251169ad05` at `2026-12-21T17:16:35.270Z` (`2026-12-21 22:46:35 IST`, after remote link ID `10000` was created around `21:54 IST`). *(The sanitized log records aggregate counts only and does not enumerate individual C1–C6 or evidence items.)*
 - **Issue status:** `KAN-4` remains in `To Do`.
 - **`C6` (`completion_claim`):** `MISSING` because no relevant completion claim existed in Jira comments.
 - *(Note: Sampada's independent production panel verification on `KAN-4` is still awaiting final confirmation.)*
