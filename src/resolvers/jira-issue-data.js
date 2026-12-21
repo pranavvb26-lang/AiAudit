@@ -4,6 +4,7 @@ import {
   createJiraAdapter,
   normalizeIssueKey,
 } from '../adapters/jira.js';
+import { createDefaultGitHubProvider } from '../adapters/github-transport.js';
 import { runAudit as defaultRunAudit } from '../core/run-audit.js';
 
 /**
@@ -126,12 +127,12 @@ export function createGetJiraIssueDataHandler({ jira = createJiraAdapter() } = {
  *
  * @param {object} [options]
  * @param {object} [options.jira] - Jira adapter instance (injectable for unit tests).
- * @param {object|null} [options.provider] - Optional GitHub provider adapter.
+ * @param {object|null} [options.provider] - Optional GitHub provider adapter (explicit `null` forces Jira-only mode).
  * @param {Function} [options.runAuditFn] - Optional injected runAudit function for tests.
  */
 export function createRunAuditHandler({
   jira = createJiraAdapter(),
-  provider = null,
+  provider = createDefaultGitHubProvider(),
   runAuditFn = defaultRunAudit,
 } = {}) {
   return async function runAuditResolver(req) {

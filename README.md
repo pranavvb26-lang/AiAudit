@@ -1,25 +1,143 @@
 # AgentAudit (`AiAudit`)
 
-AgentAudit is a deterministic, read-only evidence-verification Forge app for Jira (Atlassian Codegeist 2026).
+AgentAudit is a deterministic, read-only evidence-verification Forge app for Jira and GitHub (Atlassian Codegeist 2026). It checks whether a Jira issue's acceptance criteria are supported by evidence from Jira and an optional linked GitHub pull request, reporting each criterion as `VERIFIED`, `MISSING`, `CONTRADICTED`, or `NEEDS_REVIEW`.
 
-See [`CONTRACT.md`](CONTRACT.md) for the frozen MVP technical contract v1.0.
+It never writes to Jira or GitHub. Unavailable evidence is reported as `MISSING`, never as a failure.
 
-## Current status (branch `feature/forge-jira`)
+See [`CONTRACT.md`](CONTRACT.md) for the frozen MVP technical contract **v1.1** (emitted reports carry `auditVersion: "1.0"`).
 
-- **Jira adapter (`src/adapters/jira.js`):** Read-only Jira REST API v3 adapter (`getIssue`, `getRemoteLinks`, `getComments`) using `api.asUser().requestJira(...)` and `read:jira-work`.
-- **Deterministic core engine (`src/core/`):** Framework-independent ADF extraction, criterion classification, C1–C6 claim checks, requirement evaluation, report validation, aggregation, and `runAudit()`.
-- **Issue-panel resolver (`src/resolvers/jira-issue-panel.js`, `src/resolvers/jira-issue-data.js`):** Preserves `getText` and `getJiraIssueData`, and exposes `runAudit` in Jira-only mode (`provider: null`).
-- **Issue-panel UI (`src/frontend/main-ui-kit/jira-issue-panel.jsx`):** Functional UI Kit panel displaying initial, loading, error/retry, overall verdict, counts, criteria, claim checks, evidence, missing-evidence notices, recommendations, and disclaimer.
-- **GitHub adapter:** Not yet connected on `feature/forge-jira`. Missing GitHub evidence is reported honestly as `MISSING`, never `FAILED`.
+## What It Audits & Architecture
 
-## Local verification
+- **Acceptance criteria (`src/core/criteria.js`):** Extracted from the Jira issue ADF description under an `Acceptance Criteria` heading or an `AC:` paragraph, supporting bullet, numbered, and checkbox lists.
+- **Deterministic core engine (`src/core/`):** Framework-independent criterion classification (`ci_pass`, `test_coverage`, `delivery`, `behavioural`), C1–C6 claim checks, requirement evaluation, schema validation, aggregation, and `runAudit()`.
+  - Overall verdicts: `VERIFIED`, `INCOMPLETE`, `FAILED`, or `NO_CRITERIA`.
+  - `counts` tallies `requirements` only; claim checks (`C1`–`C6`) are diagnostic signals and are excluded from `counts`.
+  - Behavioural criteria are always `NEEDS_REVIEW` and never auto-verified.
+- **Jira adapter (`src/adapters/jira.js`):** Read-only Jira REST API v3 adapter (`getIssue`, `getRemoteLinks`, `getComments`) using `api.asUser().requestJira(...)` and the `read:jira-work` scope.
+- **GitHub adapter & Forge transport (`src/adapters/github.js`, `src/adapters/github-transport.js`):** Optional read-only provider (`parsePrUrl`, `getPr`, `getFiles`, `getChecks`) backed by `@forge/api` `fetch` against `https://api.github.com` (GET-only, strict `/repos/...` path validation, sanitized error mapping).
+- **Shared execution path (`src/resolvers/jira-issue-data.js`):** Both the Jira issue panel (`src/resolvers/jira-issue-panel.js`, resolver `runAudit`) and the Rovo action (`src/actions/audit-work-item.js`, action `audit-work-item`) delegate through `createRunAuditHandler()` -> `runAudit()`, producing consistent verdicts for the same issue.
+- **Issue-panel UI (`src/frontend/main-ui-kit/jira-issue-panel.jsx`):** UI Kit panel displaying context loading, current issue key, error/retry, overall verdict, counts, criteria, claim checks, evidence (including `ci_run` status and conclusion as supplied by the backend), missing-evidence notices, recommendations, and disclaimer.
+
+## Current Status (`feature/rovo`, development deployment — 21 December 2026)
+
+- **Jira + GitHub integration:** Development deployment succeeded on **21 December 2026** (`2026-12-21T14:04:52.631Z`, major version `4`, `Active`) on `one-atlas-fvcb.atlassian.net: Jira` (installation `2d19acd0-6dbd-4ad4-901e-4f500fbacf80`, `Up-to-date`).
+- **Jira issue panel:** Successfully verified live on `MOBL-59`.
+- **Rovo integration:** Agent `AgentAudit` (`agentaudit-agent`) invokes action `audit-work-item` (`function: rovo-audit-fn`, `actionVerb: GET`) using an explicit required `issueKey` string input and successfully returned all three expected demo outcomes: `MOBL-59` (`VERIFIED`), `MOBL-60` (`INCOMPLETE`), and `MOBL-61` (`FAILED`).
+- **Rovo Studio / MCP action:** `Audit Work Item (development)` (`rovo:mcp` key `agentaudit-mcp`, exposing `audit-work-item`) is visible in Rovo Studio and returned the expected `MOBL-59` audit result.
+- **Evidence UI (PR #10):** `ci_run` evidence displays backend-supplied `status` and `conclusion` (integrated from `feature/forge-jira` @ `fa7c8e1`).
+- **Not yet complete / unverified:**
+  - `feature/rovo` changes are not yet merged into `feature/forge-jira`, and `main` is not yet updated (PR `#2` remains open).
+  - External third-party MCP client connectivity is **not** yet verified.
+  - `app.rovo` metadata remains pending because Forge CLI `16.2.0`'s bundled schema (`@forge/manifest@13.11.0`, `AppSchema` with `additionalProperties: false`) does not define `rovo` and rejects it. Update `manifest.yml` with `app.rovo` before the **5 January 2027** enforcement deadline once a compatible Forge CLI is released.
+  - Clean-site installation is **not** verified yet.
+  - Live restricted-issue (`403`/`not_found`) test remains pending if a restricted project/issue is available.
+  - Independent live observation of the issue-panel loading spinner remains pending.
+
+## Using It
+
+1. Open a Jira issue with acceptance criteria under `Acceptance Criteria` or `AC:`.
+2. Open the **AgentAudit** Jira issue panel and click **Run Audit**.
+3. Or open **Rovo Chat**, select the **`AgentAudit`** agent (`agentaudit-agent`), and provide an **explicit Jira issue key** (for example, `MOBL-59`). It invokes **`audit-work-item`**, returning a compact, redacted projection of the same deterministic audit report.
+   - Do not expect Rovo to infer the issue key from implicit chat or page context.
+   - For authoritative verification, inspect sanitized Forge logs (`[agentaudit-rovo-audit]`), as Rovo Chat may reformat displayed fields.
+
+## Installation & Configuration
+
+### Prerequisites
+
+- Node.js compatible with the project test runner (`package.json` does not declare an `engines` field; local verification runs on Node.js `v24.22.1`, and `manifest.yml` targets Forge runtime `nodejs26.x`).
+- Dependencies match `package.json` (`@forge/api@^8.6.1`, `@forge/bridge@^7.0.0`, `@forge/react@^12.0.0`, `@forge/resolver@^2.0.0`, `react@^18.2.0`) and `package-lock.json` (`lockfileVersion: 3`).
+- Forge CLI logged in with `forge login`.
+
+### Permissions (`manifest.yml`)
+
+- Jira scope: `read:jira-work`
+- GitHub backend egress:
+  ```yaml
+  permissions:
+    scopes:
+      - read:jira-work
+    external:
+      fetch:
+        backend:
+          - address: https://api.github.com
+  ```
+  *(Note: adding or changing backend egress triggers `MAJOR_VERSION_RULE` approval on deploy and removes Runs on Atlassian eligibility.)*
+
+### Setup, Deployment & Installation
+
+`forge deploy` and installing the app on a Jira site are **separate steps**: deploying uploads code to a Forge environment (`development`, `staging`, or `production`), while installing attaches that environment to a specific Jira site.
+
+```powershell
+npm ci
+forge lint --non-interactive
+forge deploy -e development
+```
+
+- **Fresh Jira site installation:**
+  ```powershell
+  forge install -e development -s <your-site>.atlassian.net -p Jira
+  ```
+- **Upgrading an existing installation:** Run `forge install --upgrade -e development` (with `-s <your-site>.atlassian.net -p Jira` in non-interactive mode) **only** when Forge reports that the installation is outdated or when permissions, scopes, egress URLs, or major versions change.
+- **Note:** Deploying from a branch that omits `feature/rovo`'s `manifest.yml` entries (`rovo:agent`, `rovo:mcp`, `action`, `rovo-audit-fn`, and `https://api.github.com` egress) would remove them from the target environment.
+
+### GitHub Token Configuration (Optional, Full Mode)
+
+Create a **fine-grained personal access token** scoped strictly to the target repository (for the demo: `pranavvb26-lang/agentaudit-demo`) with **read-only** permissions:
+- **Metadata:** Read-only
+- **Pull requests:** Read-only
+- **Checks:** Read-only
+
+Store it as an **encrypted** Forge environment variable (never commit it or paste it into chat, source files, command arguments, or logs):
+
+```powershell
+forge variables set --encrypt -e development GITHUB_TOKEN
+forge variables set --encrypt -e production GITHUB_TOKEN
+```
+
+- **Separate environments:** Configure `production` (and `staging`, if used) tokens separately from `development`. Do **not** reuse development test tokens in production.
+- **Jira-only fallback:** When `GITHUB_TOKEN` is missing or blank, `createDefaultGitHubProvider()` returns `null` and audits run in Jira-only mode (`ci_pass`, `test_coverage`, and `delivery` report `MISSING`; `behavioural` reports `NEEDS_REVIEW`; a `github / unreachable` source error is added only if a GitHub PR link is present).
+
+## Local Verification & Testing
 
 ```powershell
 node --test
-forge lint
+forge lint --non-interactive
+git diff --check
 ```
 
-## 24. Forge Spike Findings (S1 & S2)
+The test suite (`150/150` passing on `feature/rovo`) covers ADF criteria extraction, criterion classification, C1–C6 deterministic rules, overall aggregation, report schema validation, Jira adapter/resolver flows, the GitHub adapter, the Forge GitHub transport wrapper, the `audit-work-item` Rovo action, and end-to-end `CONTRACT.md` v1.1 scenarios.
+
+## Live Demo Scenarios (`agentaudit-demo`)
+
+Three verified Jira tasks in project `MOBL` are linked to pull requests in `pranavvb26-lang/agentaudit-demo`:
+
+| Scenario | Jira Issue | Linked PR | PR & CI State | Verified Overall Result |
+|---|---|---|---|---|
+| **A — Verified** | `MOBL-59` | `#1` | Merged, passing `test` CheckRun on PR `head.sha` | `VERIFIED` |
+| **B — Incomplete** | `MOBL-60` | `#2` | Open, CI skipped via `[skip ci]` (`0` CheckRuns) | `INCOMPLETE` |
+| **C — Failed** | `MOBL-61` | `#3` | Merged, failing `test` CheckRun on PR `head.sha` *(conditional on `GITHUB_EVENT_NAME === 'pull_request'` so `main` stays green)* | `FAILED` |
+
+Each issue carries the acceptance criteria `CI pipeline passes.` and `Pull request is merged.` Run the audit from the Jira issue panel or from Rovo (`agentaudit-agent` -> `audit-work-item`).
+
+### Manual Issue Creation Fallback
+
+If no sample-data helper is available, create demo issues manually:
+1. Create a Jira `Task` in the target project (`To Do`).
+2. Add an `Acceptance Criteria` heading in the description with a bulleted list of criteria.
+3. Add a Jira remote link pointing to the GitHub pull request URL (`https://github.com/<owner>/<repo>/pull/<number>`).
+4. Put the exact Jira issue key in the PR **title or body** (not only the branch name).
+5. For an open `INCOMPLETE` demo issue, avoid adding unnegated comments claiming the work was `merged`, `shipped`, `deployed`, or `released`, or delivery contradiction logic will report `FAILED`.
+
+## Limitations
+
+- Jira-only mode (no `GITHUB_TOKEN`) cannot verify CI, changed files, or PR merge state; those requirements report `MISSING`.
+- `behavioural` criteria are always `NEEDS_REVIEW` and are never verified automatically.
+- `test_coverage` criteria never auto-verify to `VERIFIED` (at best `NEEDS_REVIEW` when CI passes and a test/spec path changed).
+- `C2` checks PR title and body only (branch name is not supplied by `getPr`).
+- This audit evaluates available evidence; it does not prove the absence of defects.
+
+## 24. Forge Spike Findings (S1 & S2 — Historical Record)
 
 Full spike logs and details are preserved under [`docs/spikes/S1-rovo-action-roundtrip.md`](docs/spikes/S1-rovo-action-roundtrip.md) and [`docs/spikes/S2-jira-issue-retrieval.md`](docs/spikes/S2-jira-issue-retrieval.md). Temporary spike handlers (`src/actions/rovo-spike.js`, `src/actions/s2-jira-retrieval-spike.js`) are retained on disk for reference and removed from the production `manifest.yml`.
 
@@ -43,9 +161,9 @@ Full spike logs and details are preserved under [`docs/spikes/S1-rovo-action-rou
 - **Pending live checks (at S2 completion):**
   - Live rendering of the updated UI Kit issue panel (`jira-issue-panel.jsx`) and live `req.context.extension.issue.key` verification — **subsequently verified** on `MOBL-58` and `MOBL-57` with AgentAudit `3.2.0` (`da74067`); see below.
   - Live restricted-issue (`forbidden`/`not_found`) test (if a restricted project/issue is available on the site).
-  - Live GitHub REST integration (awaiting Person B's `src/adapters/github.js`).
+  - Live GitHub REST integration — **subsequently verified** on `MOBL-59`, `MOBL-60`, and `MOBL-61` with AgentAudit `4.2.0`.
 
-## Day 1 Live Jira UI Verification (AgentAudit `3.2.0`, commit `da74067`)
+## Day 1 Live Jira UI Verification (AgentAudit `3.2.0`, commit `da74067` — Historical Record)
 
 ### Deployment and local check summary
 
@@ -87,17 +205,8 @@ Full spike logs and details are preserved under [`docs/spikes/S1-rovo-action-rou
 
 *(Note: the loading spinner state was not independently observed live.)*
 
-### Verification categories
+### Verification categories (Day 1 snapshot)
 
 - **Live Jira UI verification:** `MOBL-58` and `MOBL-57` **AgentAudit** issue-panel runs on AgentAudit `3.2.0` (`development`, `one-atlas-fvcb.atlassian.net`).
 - **Local automated tests:** `21/21` passing `node --test` tests (`jira-adapter.test.mjs`, `jira-issue-flow.test.mjs`, `run-audit-resolver.test.mjs`) using mocked Jira REST responses with the real `src/core/run-audit.js`, plus `forge lint` (`No issues found.`) and `git diff --check` (clean).
 - **Code-level inspection:** UI Kit panel (`jira-issue-panel.jsx`), resolver (`jira-issue-data.js`, `jira-issue-panel.js`), Jira adapter (`jira.js`), and pure `src/core/` modules reviewed on `feature/forge-jira`.
-
-### Pending work (not complete)
-
-- Simultaneous joint integration session with Person B has not occurred.
-- `main` branch is not updated or verified as deployable (PR #2 remains open).
-- Git branch consolidation is not complete (Person B's core tests/fixtures remain on `origin/run-c1-core-engine`; `CONTRACT.md` on `feature/forge-jira` is still v1.0 while finalized v1.1 lives on `origin/chore/contract-v1.1`, `origin/feature/core-engine`, and `origin/run-c1-core-engine`; Person B's S4 `jira-issue-panel.jsx` is not yet pushed for reconciliation).
-- GitHub adapter integration (`src/adapters/github.js` and `api.github.com` egress permission) is not complete.
-- Live restricted-issue (`403`/`not_found`) test remains pending if a restricted project/issue is available.
-- Independent live observation of the loading spinner remains pending.
