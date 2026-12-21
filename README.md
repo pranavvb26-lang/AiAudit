@@ -18,7 +18,7 @@ The overall result is one of VERIFIED, INCOMPLETE, FAILED or NO_CRITERIA.
 
 1. Open a Jira issue with acceptance criteria.
 2. Open the AgentAudit panel, and click Run Audit.
-3. Or ask the AgentAudit action in Rovo chat, which runs the same audit.
+3. Or ask the AgentAudit agent (agentaudit-agent) in Rovo chat, and give it the Jira issue key explicitly. It runs the audit action, audit-work-item, which uses the same core.
 
 Both use the same deterministic core, so they return the same verdicts for the same issue.
 
@@ -27,19 +27,20 @@ Both use the same deterministic core, so they return the same verdicts for the s
 Requirements: Node.js 20 or later, and the Forge CLI, logged in with `forge login`.
 
 ```bash
-npm install
+npm ci
 forge lint
-forge deploy
-forge install --upgrade
+forge deploy -e development
 ```
 
-For GitHub evidence, set the token as an encrypted variable, and never commit it:
+Run `forge install --upgrade` only if Forge reports that the installation needs an upgrade, or the deployment changes permissions or scopes.
+
+For GitHub evidence, create a fine-grained personal access token scoped to the agentaudit-demo repository, with these read-only permissions: Metadata, Pull requests, and Checks. Store it as an encrypted variable in the development environment, and never commit it:
 
 ```bash
-forge variables set --encrypt GITHUB_TOKEN
+forge variables set --encrypt -e development GITHUB_TOKEN
 ```
 
-Repeat for each environment. Without the token, the audit runs in Jira-only mode.
+Without the token, the audit runs in Jira-only mode.
 
 ## Testing
 
@@ -47,16 +48,16 @@ Repeat for each environment. Without the token, the audit runs in Jira-only mode
 node --test
 ```
 
-The suite covers the criteria extraction, classification, deterministic rules, aggregation, the report schema, the GitHub adapter and the end-to-end scenarios.
+The suite covers criteria extraction, classification, the deterministic rules, aggregation, the report schema, the GitHub adapter and the end-to-end scenarios.
 
 ## Demo scenarios
 
-Three demo pull requests live in `agentaudit-demo`:
-- Scenario A, Verified: merged, with green CI.
-- Scenario B, Incomplete: open, with CI pending or absent.
-- Scenario C, Failed: merged, with failing CI.
+Three verified demo issues exist in the demo project:
+- MOBL-59, Scenario A, Verified: linked to a merged pull request with green CI.
+- MOBL-60, Scenario B, Incomplete: linked to an open pull request with CI pending or absent.
+- MOBL-61, Scenario C, Failed: linked to a merged pull request with failing CI.
 
-Each is linked to a Jira issue in the demo project. Run the audit on each, from the panel or from Rovo, and the reports should agree.
+Run the audit on each, from the panel or from Rovo, and the reports should agree.
 
 ## Manual issue creation (fallback)
 
