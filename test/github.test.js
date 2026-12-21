@@ -134,6 +134,14 @@ describe('createGitHubProvider.getFiles', () => {
     assert.deepEqual(files[100], { path: 'test/one.test.js', status: 'added' });
     assert.deepEqual(files[102], { path: 'README.md', status: 'modified' });
   });
+
+  it('throws upstream_error when a changed-file entry has no filename', async () => {
+    const provider = createProvider(async () => [{ status: 'modified' }]);
+    await assert.rejects(
+      () => provider.getFiles('acme', 'app', 3),
+      (error) => error.kind === 'upstream_error' && error.retryable === false
+    );
+  });
 });
 
 describe('createGitHubProvider.getChecks', () => {
@@ -350,5 +358,25 @@ describe('createGitHubProvider error mapping', () => {
     assert.equal(forbidden.retryable, false);
     assert.doesNotMatch(forbidden.message, /secret_jwt_token/);
     assert.doesNotMatch(forbidden.message, /Bearer/);
+  });
+
+  it('maps a 401 response to upstream_error without retry', async () => {
+    const provider = createProvider(async () => {
+      throw Object.assign(new Error('Unauthorized.'), { status: 401 });
+    });
+    await assert.rejects(
+      () => provider.getPr('acme', 'app', 3),
+      (error) => error.kind === 'upstream_error' && error.retryable === false
+    );
+  });
+
+  it('maps a 403 response to forbidden without retry', async () => {
+    const provider = createProvider(async () => {
+      throw Object.assign(new Error('Forbidden.'), { status: 403 });
+    });
+    await assert.rejects(
+      () => provider.getPr('acme', 'app', 3),
+      (error) => error.kind === 'forbidden' && error.retryable === false
+    );
   });
 });

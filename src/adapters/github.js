@@ -354,11 +354,23 @@ export function createGitHubProvider({ request } = {}) {
           if (collected.length >= MAX_FILES) {
             break;
           }
-          if (!item || typeof item !== 'object') {
-            continue;
-          }
-          collected.push({
-            path: typeof item.filename === 'string' ? item.filename : item.path,
+              if (!item || typeof item !== 'object') {
+      throw createAdapterError(
+        'upstream_error',
+        false,
+        'GitHub returned a malformed changed-file entry.'
+      );
+    }
+    const filename = item.filename;
+    if (typeof filename !== 'string' || filename.length === 0) {
+      throw createAdapterError(
+        'upstream_error',
+        false,
+        'GitHub returned a changed file without a valid filename.'
+      );
+    }
+              collected.push({
+            path: filename,
             status: typeof item.status === 'string' ? item.status : 'modified',
           });
         }
@@ -371,7 +383,6 @@ export function createGitHubProvider({ request } = {}) {
 
       return collected;
     },
-
     /**
      * Fetches and normalizes check runs for `headSha` across paginated pages.
      * Filters strictly to `head_sha === headSha`. Returns an `inaccessible`
