@@ -27,11 +27,10 @@ See [`CONTRACT.md`](CONTRACT.md) for the frozen MVP technical contract **v1.1** 
 - **Privacy policy:** Publicly hosted at [`https://pranavvb26-lang.github.io/AiAudit/privacy-policy.html`](https://pranavvb26-lang.github.io/AiAudit/privacy-policy.html) (GitHub Pages from `main` / `/docs`, HTTPS enforced).
 - **Jira panel & Rovo (`development`):** Live-verified on `MOBL-59` (panel + `Audit Work Item (development)` in Rovo Studio) and `MOBL-59` (`VERIFIED`), `MOBL-60` (`INCOMPLETE`), and `MOBL-61` (`FAILED`) via `AgentAudit` (`agentaudit-agent`).
 - **Evidence UI (PR #10):** `ci_run` evidence displays backend-supplied `status` and `conclusion`.
+- **External MCP (`rovo:mcp`):** Verified end-to-end via **MCP Inspector CLI** against `https://mcp.atlassian.com/forge/3276299c-6d01-49a1-ac5d-1795ef670f3d` (OAuth authorization completed, `tools/list` discovered `audit-work-item` with required `issueKey` string, and `tools/call` on `KAN-4` returned `VERIFIED` `2/2` with `sourceErrors: []`), proving external MCP endpoint authentication, tool discovery, and invocation (other clients such as Claude Code have not been verified end-to-end). Correlated with production Forge invocation `e2174d4b-a261-4c0b-859a-0ef923e2642b` (`2026-12-21T18:45:55.155Z` vs. MCP `generatedAt` `2026-12-21T18:45:53.377Z`; caller identity is not explicitly logged by the sanitized Forge summary log).
+- **Production `KAN-4` independent panel verification:** Sampada independently confirmed the production Jira issue panel returned `VERIFIED`, `2/2` acceptance criteria, matching Rovo.
 - **Not yet complete / unverified:**
   - The final release is **not** yet frozen (no Git tag or GitHub Release created yet).
-  - Clean-site production installation is complete on `spit-team-fn39u7v9.atlassian.net`, but not all clean-site Rovo/MCP checks have passed yet.
-  - Sampada's independent production panel verification on `KAN-4` is not yet confirmed complete.
-  - External third-party MCP client endpoint/setup and live third-party client invocation remain **unverified**.
   - `app.rovo` metadata remains pending because Forge CLI `16.2.0`'s bundled schema (`@forge/manifest@13.11.0`, `AppSchema` with `additionalProperties: false`) does not define `rovo` and rejects it. Update `manifest.yml` with `app.rovo` before the **5 January 2027** enforcement deadline once a compatible Forge CLI is released.
   - Post-`v2.0.0` `main` commit `c8da28b` (removes legacy `console.log(req)` from `src/resolvers/jira-global-page.js` and adds `docs/privacy-policy.html`) has not yet been redeployed to `production` (which is still running `cb3e3e4`).
   - Live restricted-issue (`403`/`not_found`) test remains pending if a restricted project/issue is available.
@@ -103,15 +102,19 @@ forge variables set --encrypt -e production GITHUB_TOKEN
 - **Separate environments:** Configure `production` (and `staging`, if used) tokens separately from `development`. Do **not** reuse development test tokens in production.
 - **Jira-only fallback:** When `GITHUB_TOKEN` is missing or blank, `createDefaultGitHubProvider()` returns `null` and audits run in Jira-only mode (`ci_pass`, `test_coverage`, and `delivery` report `MISSING`; `behavioural` reports `NEEDS_REVIEW`; a `github / unreachable` source error is added only if a GitHub PR link is present).
 
-### External MCP Administration
+### External MCP Endpoint & Administration
 
-Site administrators manage exposed MCP tools (`rovo:mcp` key `agentaudit-mcp`, tool `audit-work-item`) in Atlassian Administration:
+The app-specific Forge MCP endpoint (`rovo:mcp` key `agentaudit-mcp`, tool `audit-work-item`) is:
+
+`https://mcp.atlassian.com/forge/3276299c-6d01-49a1-ac5d-1795ef670f3d`
+
+Site administrators manage exposed MCP tools per Jira site in Atlassian Administration:
 
 1. Open **Atlassian Admin → Apps → Sites →** select the target Jira site **→ Connected apps**.
 2. Select **View app details** for **AgentAudit**.
-3. Open **Tools selection** to review or toggle tool availability.
+3. Under **Tools** / **Tools selection**, enable tool exposure to MCP-compatible apps (disabled by default per site installation) and verify `audit-work-item` is enabled.
 
-**Current status:** External third-party MCP client endpoint/setup instructions and live third-party MCP client invocation remain **unverified**.
+**Authentication & verified status:** External MCP clients connect over Streamable HTTP using **OAuth 2.1** authorization under the invoking user's Atlassian permissions. End-to-end verification passed using **MCP Inspector CLI** against production `KAN-4` (see below), proving external MCP endpoint authentication, tool discovery, and invocation; other clients such as Claude Code have not been verified end-to-end.
 
 ## Local Verification & Testing
 
@@ -142,9 +145,14 @@ Each issue carries the acceptance criteria `CI pipeline passes.` and `Pull reque
 - **CI run:** [`test` CheckRun `156909205520` (`success`)](https://github.com/pranavvb26-lang/agentaudit-demo/actions/runs/50839960151/job/156909205520)
 - **Jira issue panel result:** `VERIFIED`, `2/2` acceptance criteria.
 - **Production Rovo Forge log result (`audit-work-item`):** `VERIFIED`, `2/2` acceptance criteria (`ok: true`, `mode: "full"`, `githubConfigured: true`, `verified: 2`, `missing: 0`, `contradicted: 0`, `needsReview: 0`, `claimCheckCount: 6`, `evidenceCount: 3`, `sourceErrors: []`), invocation `a8e0ce54-7a3a-492a-98e8-99251169ad05` at `2026-12-21T17:16:35.270Z` (`2026-12-21 22:46:35 IST`, after remote link ID `10000` was created around `21:54 IST`). *(The sanitized log records aggregate counts only and does not enumerate individual C1–C6 or evidence items.)*
+- **External MCP end-to-end result (`MCP Inspector CLI`):**
+  - Endpoint: `https://mcp.atlassian.com/forge/3276299c-6d01-49a1-ac5d-1795ef670f3d`
+  - OAuth authorization completed; `tools/list` discovered `audit-work-item` with required `issueKey` string input; `tools/call` audited `KAN-4` (proves external MCP endpoint authentication, tool discovery, and invocation via MCP Inspector CLI; other clients such as Claude Code are not claimed as verified).
+  - Result: `overall: VERIFIED`, `verified: 2`, `missing: 0`, `contradicted: 0`, `needsReview: 0`, `sourceErrors: []` (`generatedAt`: `2026-12-21T18:45:53.377Z`).
+  - Correlated production Forge log: invocation `e2174d4b-a261-4c0b-859a-0ef923e2642b` at `2026-12-21T18:45:55.155Z` (`+1.778s`, matching action, issue key, status, counts, and empty `sourceErrors`). *(Qualification: the sanitized Forge log does not explicitly record the external caller identity, so correlation is based on timestamp and report fields.)*
 - **Issue status:** `KAN-4` remains in `To Do`.
 - **`C6` (`completion_claim`):** `MISSING` because no relevant completion claim existed in Jira comments.
-- *(Note: Sampada's independent production panel verification on `KAN-4` is still awaiting final confirmation.)*
+- **Independent panel verification:** Sampada independently confirmed the production Jira issue panel returned `VERIFIED`, `2/2` acceptance criteria, matching Rovo.
 
 ### Manual Issue Creation Fallback
 
