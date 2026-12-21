@@ -192,6 +192,12 @@ function ReportView({ report, meta, onRunAudit, loading }) {
                   ev.title || 'Untitled'
                 )}
               </Text>
+              {ev.kind === 'ci_run' && ev.details ? (
+                <Text>
+                  CI: {ev.details.status ?? 'unknown'}
+                  {ev.details.conclusion ? ` (${ev.details.conclusion})` : ''}
+                </Text>
+              ) : null}
             </Box>
           ))
         )}
