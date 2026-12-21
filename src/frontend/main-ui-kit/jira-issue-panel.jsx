@@ -16,6 +16,7 @@ import ForgeReconciler, {
   useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { isAuditActionDisabled } from './audit-button-state.js';
 
 /**
  * Pure presentation helpers: map backend-provided enum values to UI Kit appearances.
@@ -227,11 +228,19 @@ const App = () => {
       : null;
   const [loading, setLoading] = useState(false);
   const isLoading = loading;
+  const isAuditDisabled = isAuditActionDisabled({
+    isContextLoading,
+    issueKey,
+    isLoading,
+  });
   const [report, setReport] = useState(null);
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
 
   const handleRunAudit = async () => {
+    if (isAuditDisabled) {
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -271,7 +280,11 @@ const App = () => {
           <Text>{error}</Text>
         </SectionMessage>
         <Box>
-          <Button appearance="primary" onClick={handleRunAudit}>
+          <Button
+            appearance="primary"
+            onClick={handleRunAudit}
+            isDisabled={isAuditDisabled}
+          >
             Retry Audit
           </Button>
         </Box>
@@ -313,7 +326,7 @@ const App = () => {
       description="Run a read-only deterministic audit against this Jira issue's acceptance criteria, remote links, and comments."
       primaryAction={
         <Button appearance="primary" onClick={handleRunAudit}
-          isDisabled={isContextLoading || !issueKey || isLoading}>
+          isDisabled={isAuditDisabled}>
           Run Audit
         </Button>
       }
