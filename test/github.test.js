@@ -142,6 +142,16 @@ describe('createGitHubProvider.getFiles', () => {
       (error) => error.kind === 'upstream_error' && error.retryable === false
     );
   });
+
+  it('throws upstream_error when a changed-file entry is null or non-object', async () => {
+    for (const payload of [[null], ['bad']]) {
+      const provider = createProvider(async () => payload);
+      await assert.rejects(
+        () => provider.getFiles('acme', 'app', 3),
+        (error) => error.kind === 'upstream_error' && error.retryable === false
+      );
+    }
+  });
 });
 
 describe('createGitHubProvider.getChecks', () => {
@@ -284,6 +294,23 @@ describe('createGitHubProvider.getChecks', () => {
       headSha: 'abc123',
       url: 'https://github.com/acme/app/actions/runs/124',
     });
+  });
+
+  it('propagates HTTP 403 as forbidden without retry and sanitizes message', async () => {
+    const provider = createProvider(async () => {
+      throw Object.assign(
+        new Error('Authorization: Bearer secret_jwt_token forbidden'),
+        { status: 403 }
+      );
+    });
+
+    await assert.rejects(
+      () => provider.getChecks('acme', 'app', 'abc123'),
+      (error) =>
+        error.kind === 'forbidden' &&
+        error.retryable === false &&
+        !/secret_jwt_token|Bearer|Authorization/i.test(error.message)
+    );
   });
 });
 
