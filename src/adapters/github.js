@@ -385,8 +385,8 @@ export function createGitHubProvider({ request } = {}) {
     },
     /**
      * Fetches and normalizes check runs for `headSha` across paginated pages.
-     * Filters strictly to `head_sha === headSha`. Returns an `inaccessible`
-     * outcome if the GitHub check-runs request is forbidden (403).
+     * Filters strictly to `head_sha === headSha`. Propagates request errors
+     * (including HTTP 403 as `forbidden`) via `safeRequest()`.
      */
     async getChecks(owner, repo, headSha) {
       const rawRuns = [];
@@ -395,20 +395,7 @@ export function createGitHubProvider({ request } = {}) {
       while (rawRuns.length < MAX_CHECK_RUNS) {
         const path = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${encodeURIComponent(headSha)}/check-runs?per_page=${PER_PAGE}&page=${page}`;
 
-        let response;
-        try {
-          response = await safeRequest('GET', path);
-        } catch (err) {
-          if (err && err.kind === 'forbidden') {
-            return {
-              headSha,
-              conclusion: 'inaccessible',
-              status: 'completed',
-              checks: [],
-            };
-          }
-          throw err;
-        }
+        const response = await safeRequest('GET', path);
 
         if (
           !response ||
