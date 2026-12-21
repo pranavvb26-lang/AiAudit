@@ -118,6 +118,45 @@ describe('CONTRACT §12 end-to-end scenarios', () => {
     assert.notEqual(report.overall, 'VERIFIED');
   });
 
+  it('7: forbidden GitHub checks are missing evidence, not a contradiction', async () => {
+    const report = await runAudit(TEST_ISSUE_KEY, {
+      jira: buildJira({
+        getIssue: async () => buildIssue({ description: adfCriteria(['CI pipeline passes']) }),
+      }),
+      provider: buildProvider({
+        getChecks: async () => {
+          throw Object.assign(new Error('Forbidden.'), {
+            kind: 'forbidden',
+            retryable: false,
+          });
+        },
+      }),
+      now,
+    });
+
+    assert.deepEqual(validateAuditReport(report), []);
+    assert.equal(
+      report.sourceErrors.some(
+        (error) => error.source === 'github' && error.kind === 'forbidden'
+      ),
+      true
+    );
+    assert.equal(statusOf(report, 'C4'), 'MISSING');
+    assert.equal(
+      report.requirements.find((requirement) => requirement.type === 'ci_pass')
+        ?.status,
+      'MISSING'
+    );
+    assert.equal(
+      report.requirements.some((requirement) => requirement.status === 'CONTRADICTED'),
+      false
+    );
+    assert.equal(
+      report.claimChecks.some((claimCheck) => claimCheck.status === 'CONTRADICTED'),
+      false
+    );
+  });
+
   it('10: Done with an unmerged PR gives the warning, not FAILED', async () => {
     const report = await runAudit(TEST_ISSUE_KEY, {
       jira: buildJira({
