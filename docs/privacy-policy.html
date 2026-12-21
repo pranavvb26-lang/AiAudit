@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy for AgentAudit, a read-only Jira and GitHub evidence-verification Forge app.">
+  <title>Privacy Policy — AgentAudit</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --text: #172b4d;
+      --muted: #5e6c84;
+      --border: #dfe1e6;
+      --accent: #0c66e4;
+      --accent-soft: #e9f2ff;
+      --badge-bg: #eef2f6;
+      --warning-bg: #fffae6;
+      --warning-border: #f5cd47;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1419;
+        --surface: #171d24;
+        --text: #e6edf3;
+        --muted: #9da7b3;
+        --border: #2d3640;
+        --accent: #579dff;
+        --accent-soft: #1c2b41;
+        --badge-bg: #222a33;
+        --warning-bg: #2b2410;
+        --warning-border: #b38600;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    section + section {
+      margin-top: 2rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.3rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 1.02rem;
+    }
+
+    p {
+      margin: 0 0 0.85rem;
+    }
+
+    p:last-child,
+    ul:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      margin: 0 0 0.85rem;
+      padding-left: 1.35rem;
+    }
+
+    li + li {
+      margin-top: 0.4rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88em;
+      background: var(--badge-bg);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+    }
+
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .callout-note {
+      background: var(--warning-bg);
+      border-left-color: var(--warning-border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      min-width: 520px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--badge-bg);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .contact-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-top: 0.75rem;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .contact-person strong {
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover,
+    a:focus-visible {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      padding: 0 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem 0.85rem 2.5rem;
+      }
+
+      header.hero,
+      main {
+        padding: 1.35rem 1.15rem;
+        border-radius: 10px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111111;
+      }
+
+      header.hero,
+      main {
+        border: none;
+        padding: 0.5rem 0;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="eyebrow">Atlassian Forge App</div>
+      <h1>AgentAudit Privacy Policy</h1>
+      <p class="subtitle">
+        How AgentAudit accesses, processes, protects, and handles Jira and GitHub data.
+      </p>
+      <div class="meta">
+        <span><strong>Last updated:</strong> 21 December 2026</span>
+        <span><strong>Platform:</strong> Atlassian Forge (Jira Cloud &amp; Rovo)</span>
+        <span><strong>Access model:</strong> Read-only</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="overview">
+        <h2>1. Overview</h2>
+        <p>
+          <strong>AgentAudit</strong> is a read-only, deterministic evidence-verification app built
+          on Atlassian Forge for Jira Cloud (with Rovo Agent and Rovo MCP tool support). When
+          explicitly invoked for a Jira issue, AgentAudit checks whether that issue's acceptance
+          criteria are supported by evidence from Jira and an optional linked GitHub pull request.
+        </p>
+        <p>
+          This policy describes what data AgentAudit accesses, how it is processed during an audit,
+          what operational logs are emitted, how credentials are handled, and the limits of what
+          the app controls on Atlassian and GitHub platforms.
+        </p>
+        <div class="callout">
+          <strong>Developer &amp; Affiliation:</strong> AgentAudit is developed by
+          <strong>Pranav Bhardwaj</strong> (with contributions from <strong>Sampada Daware</strong>),
+          affiliated with <strong>Bhartiya Vidya Bhavan's Sardar Patel Institute of Technology</strong>.
+        </div>
+      </section>
+
+      <section id="data-accessed">
+        <h2>2. Data We Access</h2>
+        <p>
+          AgentAudit issues <strong>HTTP GET requests only</strong> and never creates, modifies, or
+          deletes issues, comments, pull requests, checks, or other records in Jira or GitHub.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Data Retrieved</th>
+                <th>Purpose</th>
+                <th>Access Scope / Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Jira Cloud</strong></td>
+                <td>
+                  Issue key, URL, summary, description (Atlassian Document Format), status name and
+                  category; remote links (URL, title, relationship); issue comments (text body,
+                  timestamp, author display name).
+                </td>
+                <td>
+                  Extract acceptance criteria, find linked GitHub pull request URLs, and evaluate
+                  deterministic evidence and contradiction checks (C1–C6).
+                </td>
+                <td>
+                  Scope <code>read:jira-work</code> via <code>api.asUser().requestJira(...)</code>,
+                  enforcing the invoking user's Jira permissions.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>GitHub REST API</strong><br>(optional)</td>
+                <td>
+                  Pull request metadata (URL, title, body, state, merged status, head commit SHA),
+                  changed file paths, and check-run names, statuses, conclusions, URLs, and head
+                  commit SHAs.
+                </td>
+                <td>
+                  Verify whether the linked pull request is merged, whether test/spec files changed,
+                  and whether CI checks passed on the current PR head commit.
+                </td>
+                <td>
+                  Backend egress restricted to <code>https://api.github.com</code> (read-only
+                  <code>GET</code> requests to pull request, files, and check-runs endpoints only).
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          If the optional GitHub token is not configured for an environment, AgentAudit skips all
+          GitHub requests and operates in Jira-only mode, reporting unavailable GitHub evidence as
+          <code>MISSING</code>.
+        </p>
+      </section>
+
+      <section id="data-processing">
+        <h2>3. How Data Is Processed &amp; Shown</h2>
+        <ul>
+          <li>
+            <strong>Deterministic evaluation:</strong> Acceptance-criteria extraction, rule checks,
+            status aggregation (<code>VERIFIED</code>, <code>INCOMPLETE</code>, <code>FAILED</code>,
+            <code>NO_CRITERIA</code>), and evidence linking are executed deterministically in the
+            Forge backend. AgentAudit does not call external third-party AI/LLM APIs.
+          </li>
+          <li>
+            <strong>Jira issue panel:</strong> Returns the audit report to the invoking user's
+            browser session inside the Jira UI Kit panel. The panel displays status, counts,
+            criteria, claim checks, evidence metadata (such as titles, links, and CI run status),
+            recommendations, and a disclaimer.
+          </li>
+          <li>
+            <strong>Rovo Agent &amp; Rovo Studio / MCP action (<code>audit-work-item</code>):</strong>
+            Requires an explicit Jira issue key from the user (never inferred from page or chat
+            context) and returns a <em>compact, redacted projection</em> of the audit report that:
+            <ul>
+              <li>Omits raw Jira comment bodies (<code>jira_comment.details.text</code>), comment author names (<code>jira_comment.title</code>), changed file paths, and non-allowlisted provider details.</li>
+              <li>Allows only credential-free <code>http:</code> or <code>https:</code> URLs.</li>
+              <li>Drops non-string, overlong, or credential-like evidence titles (returning <code>null</code>).</li>
+              <li>Maps errors and source errors to static, generic messages rather than forwarding raw upstream error bodies or stack traces.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>AI interpretation via Atlassian Rovo:</strong> When a user interacts with the
+            AgentAudit Rovo Agent in Rovo Chat, Atlassian Rovo processes the compact, redacted
+            action output to present explanations to the user under Atlassian's platform terms and
+            privacy policy.
+          </li>
+        </ul>
+      </section>
+
+      <section id="storage">
+        <h2>4. Data Storage &amp; Persistence</h2>
+        <p>
+          AgentAudit's application code <strong>does not configure or use any app-managed
+          persistent database or storage service</strong>. It does not use Forge Storage / KVS,
+          Forge SQL, custom Forge entities, external databases, browser
+          <code>localStorage</code>/<code>sessionStorage</code>, IndexedDB, cookies, or tracking
+          analytics.
+        </p>
+        <div class="callout callout-note">
+          <strong>Platform storage caveat:</strong> Saying AgentAudit has no app-managed database
+          does <em>not</em> mean data is never stored anywhere. Operational runtime logs generated
+          during execution are stored by Atlassian Forge according to Atlassian's platform log
+          retention policies. In addition, report data shown inside Rovo Chat or by an
+          administrator-enabled MCP client may be handled or retained by Atlassian Rovo or that
+          client under their respective privacy policies.
+        </div>
+      </section>
+
+      <section id="logging">
+        <h2>5. Operational Logging</h2>
+        <ul>
+          <li>
+            <strong>Production Rovo action logs:</strong> Each invocation of
+            <code>audit-work-item</code> writes one sanitized summary log line prefixed
+            <code>[agentaudit-rovo-audit]</code> containing operational metadata only: action name,
+            success flag, normalized issue key, execution mode, whether GitHub is configured,
+            overall status, requirement counts, item counts, error code, and sanitized source-error
+            types/retryability. It does <strong>not</strong> log Jira descriptions, summaries,
+            comment bodies, author names, URLs, tokens, HTTP headers, or raw upstream error bodies.
+          </li>
+          <li>
+            <strong>Error sanitization:</strong> Jira and GitHub adapters normalize upstream errors
+            into safe status categories without logging authorization headers, credentials, or
+            response payloads.
+          </li>
+          <li>
+            <strong>Scaffold global page note:</strong> The app manifest retains a legacy Forge
+            scaffold global-page resolver (<code>getText</code>) that returns a static placeholder
+            string and does not log request payloads. That endpoint is not used by the AgentAudit
+            issue panel, Rovo Agent, or MCP audit workflow.
+          </li>
+          <li>
+            <strong>Inactive spike files:</strong> Historical S1/S2 spike source files remain in the
+            public repository for documentation reference only and are not registered in the
+            deployed <code>manifest.yml</code>.
+          </li>
+        </ul>
+      </section>
+
+      <section id="tokens-security">
+        <h2>6. Credentials, Tokens &amp; Security</h2>
+        <ul>
+          <li>
+            <strong>Encrypted environment variable:</strong> The optional GitHub API token
+            (<code>GITHUB_TOKEN</code>) is stored as an <strong>encrypted Atlassian Forge
+            environment variable</strong>, separate per environment (for example,
+            <code>development</code> vs. <code>production</code>). It is not committed to source
+            control, not bundled in frontend code, and never returned in API responses or logs.
+          </li>
+          <li>
+            <strong>Least-privilege GitHub scope:</strong> Deployments are designed to use a
+            repository-scoped fine-grained GitHub personal access token with read-only permissions
+            only: <strong>Metadata</strong> (Read-only), <strong>Pull requests</strong>
+            (Read-only), and <strong>Checks</strong> (Read-only).
+          </li>
+          <li>
+            <strong>Strict outbound validation:</strong> The GitHub backend transport permits only
+            <code>GET</code> requests to strictly validated relative <code>/repos/...</code> paths
+            on <code>https://api.github.com</code>, rejecting arbitrary URLs, path traversal,
+            fragments, and unexpected query parameters.
+          </li>
+          <li>
+            <strong>User-scoped Jira access:</strong> All Jira reads execute using
+            <code>api.asUser()</code>, so AgentAudit cannot view Jira issues, links, or comments
+            that the invoking user is not already permitted to access.
+          </li>
+        </ul>
+      </section>
+
+      <section id="third-parties">
+        <h2>7. Third-Party Services &amp; Data Sharing</h2>
+        <p>
+          AgentAudit does not sell, rent, advertise with, or transfer your data to data brokers or
+          third-party analytics providers. During normal operation, data flows only between:
+        </p>
+        <ul>
+          <li><strong>Atlassian Forge &amp; Jira Cloud</strong> (hosting, runtime execution, user authentication, platform logs, and Jira API reads).</li>
+          <li><strong>GitHub REST API (<code>api.github.com</code>)</strong>, when <code>GITHUB_TOKEN</code> is configured and a Jira issue links to a supported GitHub pull request URL.</li>
+          <li><strong>Atlassian Rovo</strong>, when invoked through the AgentAudit Rovo Agent or Rovo Studio.</li>
+          <li><strong>External MCP clients</strong> (only if explicitly enabled by a site administrator): AgentAudit does not independently send data to third-party MCP clients, and external third-party MCP client connectivity is not currently enabled or verified by the developers.</li>
+        </ul>
+      </section>
+
+      <section id="retention-rights">
+        <h2>8. Data Retention, Deletion &amp; Administrator Controls</h2>
+        <ul>
+          <li>
+            <strong>No separate app database:</strong> Because AgentAudit does not persist Jira or
+            GitHub content in an app-managed database, there is no separate AgentAudit data store to
+            export or purge. Source records remain governed by your Atlassian Cloud and GitHub
+            retention and deletion controls.
+          </li>
+          <li>
+            <strong>Revoking access:</strong> Site administrators can stop all further access by
+            uninstalling AgentAudit from their Jira site in Atlassian Administration. Operators of a
+            Forge deployment can also revoke the GitHub personal access token on GitHub or delete
+            the <code>GITHUB_TOKEN</code> Forge environment variable at any time.
+          </li>
+          <li>
+            <strong>Platform logs:</strong> Forge runtime logs are retained and managed by
+            Atlassian according to Atlassian's Forge platform documentation and privacy policies.
+          </li>
+        </ul>
+      </section>
+
+      <section id="changes">
+        <h2>9. Changes to This Policy</h2>
+        <p>
+          We may update this Privacy Policy if AgentAudit's data access, Forge scopes, external
+          integrations, or platform requirements change (for example, when future Forge metadata or
+          MCP features are updated). Material changes will be reflected by updating the
+          <strong>Last updated</strong> date at the top of this page.
+        </p>
+      </section>
+
+      <section id="contact">
+        <h2>10. Contact</h2>
+        <p>
+          For privacy questions, security concerns, or support regarding AgentAudit, contact:
+        </p>
+        <div class="contact-card">
+          <div class="contact-grid">
+            <div class="contact-person">
+              <strong>Pranav Bhardwaj</strong>
+              <a href="mailto:pranav.bhardwaj24@spit.ac.in">pranav.bhardwaj24@spit.ac.in</a>
+            </div>
+            <div class="contact-person">
+              <strong>Sampada Daware</strong>
+              <a href="mailto:sampada.daware24@spit.ac.in">sampada.daware24@spit.ac.in</a>
+            </div>
+          </div>
+          <div>
+            <strong>Affiliation:</strong> Bhartiya Vidya Bhavan's Sardar Patel Institute of
+            Technology
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        AgentAudit — Read-only deterministic evidence verification for Jira Cloud &amp; GitHub.
+        &middot; Evaluates available evidence only; does not prove the absence of defects.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
