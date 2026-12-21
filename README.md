@@ -18,20 +18,24 @@ See [`CONTRACT.md`](CONTRACT.md) for the frozen MVP technical contract **v1.1** 
 - **Shared execution path (`src/resolvers/jira-issue-data.js`):** Both the Jira issue panel (`src/resolvers/jira-issue-panel.js`, resolver `runAudit`) and the Rovo action (`src/actions/audit-work-item.js`, action `audit-work-item`) delegate through `createRunAuditHandler()` -> `runAudit()`, producing consistent verdicts for the same issue.
 - **Issue-panel UI (`src/frontend/main-ui-kit/jira-issue-panel.jsx`):** UI Kit panel displaying context loading, current issue key, error/retry, overall verdict, counts, criteria, claim checks, evidence (including `ci_run` status and conclusion as supplied by the backend), missing-evidence notices, recommendations, and disclaimer.
 
-## Current Status (`feature/rovo`, development deployment — 21 December 2026)
+## Current Status (`main`, production `v2.0.0` — 21 December 2026)
 
-- **Jira + GitHub integration:** Development deployment succeeded on **21 December 2026** (`2026-12-21T14:04:52.631Z`, major version `4`, `Active`) on `one-atlas-fvcb.atlassian.net: Jira` (installation `2d19acd0-6dbd-4ad4-901e-4f500fbacf80`, `Up-to-date`).
-- **Jira issue panel:** Successfully verified live on `MOBL-59`.
-- **Rovo integration:** Agent `AgentAudit` (`agentaudit-agent`) invokes action `audit-work-item` (`function: rovo-audit-fn`, `actionVerb: GET`) using an explicit required `issueKey` string input and successfully returned all three expected demo outcomes: `MOBL-59` (`VERIFIED`), `MOBL-60` (`INCOMPLETE`), and `MOBL-61` (`FAILED`).
-- **Rovo Studio / MCP action:** `Audit Work Item (development)` (`rovo:mcp` key `agentaudit-mcp`, exposing `audit-work-item`) is visible in Rovo Studio and returned the expected `MOBL-59` audit result.
-- **Evidence UI (PR #10):** `ci_run` evidence displays backend-supplied `status` and `conclusion` (integrated from `feature/forge-jira` @ `fa7c8e1`).
+- **Repository integration:** Rovo PR `#12` (`feature/rovo` → `feature/forge-jira`) and PR `#2` (`feature/forge-jira` → `main`) are merged into `main` (alongside PRs `#1`–`#10`).
+- **Production deployment & installation:** AgentAudit **`v2.0.0`** deployed to `production` (`2026-12-21T14:58:20.567Z`, major version `2`, `Success`) and installed on `spit-team-fn39u7v9.atlassian.net: Jira` (installation `40b0e684-c3bf-47f6-b20c-1ac9d6da9e67`, Version `2`, `Up-to-date`).
+- **Development deployment & installation:** Major version `4` (`2026-12-21T14:04:52.631Z`, `Active`) installed on `one-atlas-fvcb.atlassian.net: Jira` (installation `2d19acd0-6dbd-4ad4-901e-4f500fbacf80`, `Up-to-date`).
+- **GitHub token configuration:** Encrypted `GITHUB_TOKEN` environment variables are configured separately in both `development` and `production`.
+- **Privacy policy:** Publicly hosted at [`https://pranavvb26-lang.github.io/AiAudit/privacy-policy.html`](https://pranavvb26-lang.github.io/AiAudit/privacy-policy.html) (GitHub Pages from `main` / `/docs`, HTTPS enforced).
+- **Jira panel & Rovo (`development`):** Live-verified on `MOBL-59` (panel + `Audit Work Item (development)` in Rovo Studio) and `MOBL-59` (`VERIFIED`), `MOBL-60` (`INCOMPLETE`), and `MOBL-61` (`FAILED`) via `AgentAudit` (`agentaudit-agent`).
+- **Evidence UI (PR #10):** `ci_run` evidence displays backend-supplied `status` and `conclusion`.
+- **External MCP (`rovo:mcp`):** Verified end-to-end via **MCP Inspector CLI** against `https://mcp.atlassian.com/forge/3276299c-6d01-49a1-ac5d-1795ef670f3d` (OAuth authorization completed, `tools/list` discovered `audit-work-item` with required `issueKey` string, and `tools/call` on `KAN-4` returned `VERIFIED` `2/2` with `sourceErrors: []`), proving external MCP endpoint authentication, tool discovery, and invocation (other clients such as Claude Code have not been verified end-to-end). Correlated with production Forge invocation `e2174d4b-a261-4c0b-859a-0ef923e2642b` (`2026-12-21T18:45:55.155Z` vs. MCP `generatedAt` `2026-12-21T18:45:53.377Z`; caller identity is not explicitly logged by the sanitized Forge summary log).
+- **Production `KAN-4` independent panel verification:** Sampada independently confirmed the production Jira issue panel returned `VERIFIED`, `2/2` acceptance criteria, matching Rovo.
 - **Not yet complete / unverified:**
-  - `feature/rovo` changes are not yet merged into `feature/forge-jira`, and `main` is not yet updated (PR `#2` remains open).
-  - External third-party MCP client connectivity is **not** yet verified.
+  - The final release is **not** yet frozen (no Git tag or GitHub Release created yet).
   - `app.rovo` metadata remains pending because Forge CLI `16.2.0`'s bundled schema (`@forge/manifest@13.11.0`, `AppSchema` with `additionalProperties: false`) does not define `rovo` and rejects it. Update `manifest.yml` with `app.rovo` before the **5 January 2027** enforcement deadline once a compatible Forge CLI is released.
-  - Clean-site installation is **not** verified yet.
+  - Post-`v2.0.0` `main` commit `c8da28b` (removes legacy `console.log(req)` from `src/resolvers/jira-global-page.js` and adds `docs/privacy-policy.html`) has not yet been redeployed to `production` (which is still running `cb3e3e4`).
   - Live restricted-issue (`403`/`not_found`) test remains pending if a restricted project/issue is available.
   - Independent live observation of the issue-panel loading spinner remains pending.
+  - PR `#11` (`docs/readme-day2` → `feature/core-engine`) remains open; its content has already been reconciled into `main`.
 
 ## Using It
 
@@ -79,7 +83,7 @@ forge deploy -e development
   forge install -e development -s <your-site>.atlassian.net -p Jira
   ```
 - **Upgrading an existing installation:** Run `forge install --upgrade -e development` (with `-s <your-site>.atlassian.net -p Jira` in non-interactive mode) **only** when Forge reports that the installation is outdated or when permissions, scopes, egress URLs, or major versions change.
-- **Note:** Deploying from a branch that omits `feature/rovo`'s `manifest.yml` entries (`rovo:agent`, `rovo:mcp`, `action`, `rovo-audit-fn`, and `https://api.github.com` egress) would remove them from the target environment.
+- **Note:** Deploying from an older branch that omits `main`'s `manifest.yml` entries (`rovo:agent`, `rovo:mcp`, `action`, `rovo-audit-fn`, and `https://api.github.com` egress) would remove them from the target environment.
 
 ### GitHub Token Configuration (Optional, Full Mode)
 
@@ -98,6 +102,20 @@ forge variables set --encrypt -e production GITHUB_TOKEN
 - **Separate environments:** Configure `production` (and `staging`, if used) tokens separately from `development`. Do **not** reuse development test tokens in production.
 - **Jira-only fallback:** When `GITHUB_TOKEN` is missing or blank, `createDefaultGitHubProvider()` returns `null` and audits run in Jira-only mode (`ci_pass`, `test_coverage`, and `delivery` report `MISSING`; `behavioural` reports `NEEDS_REVIEW`; a `github / unreachable` source error is added only if a GitHub PR link is present).
 
+### External MCP Endpoint & Administration
+
+The app-specific Forge MCP endpoint (`rovo:mcp` key `agentaudit-mcp`, tool `audit-work-item`) is:
+
+`https://mcp.atlassian.com/forge/3276299c-6d01-49a1-ac5d-1795ef670f3d`
+
+Site administrators manage exposed MCP tools per Jira site in Atlassian Administration:
+
+1. Open **Atlassian Admin → Apps → Sites →** select the target Jira site **→ Connected apps**.
+2. Select **View app details** for **AgentAudit**.
+3. Under **Tools** / **Tools selection**, enable tool exposure to MCP-compatible apps (disabled by default per site installation) and verify `audit-work-item` is enabled.
+
+**Authentication & verified status:** External MCP clients connect over Streamable HTTP using **OAuth 2.1** authorization under the invoking user's Atlassian permissions. End-to-end verification passed using **MCP Inspector CLI** against production `KAN-4` (see below), proving external MCP endpoint authentication, tool discovery, and invocation; other clients such as Claude Code have not been verified end-to-end.
+
 ## Local Verification & Testing
 
 ```powershell
@@ -106,7 +124,7 @@ forge lint --non-interactive
 git diff --check
 ```
 
-The test suite (`150/150` passing on `feature/rovo`) covers ADF criteria extraction, criterion classification, C1–C6 deterministic rules, overall aggregation, report schema validation, Jira adapter/resolver flows, the GitHub adapter, the Forge GitHub transport wrapper, the `audit-work-item` Rovo action, and end-to-end `CONTRACT.md` v1.1 scenarios.
+The test suite (`159/159` passing on `main`) covers ADF criteria extraction, criterion classification, C1–C6 deterministic rules, overall aggregation, report schema validation, Jira adapter/resolver flows, the GitHub adapter, the Forge GitHub transport wrapper, the `audit-work-item` Rovo action, and end-to-end `CONTRACT.md` v1.1 scenarios.
 
 ## Live Demo Scenarios (`agentaudit-demo`)
 
@@ -120,6 +138,22 @@ Three verified Jira tasks in project `MOBL` are linked to pull requests in `pran
 
 Each issue carries the acceptance criteria `CI pipeline passes.` and `Pull request is merged.` Run the audit from the Jira issue panel or from Rovo (`agentaudit-agent` -> `audit-work-item`).
 
+### Production Smoke Test (`KAN-4`, `spit-team-fn39u7v9.atlassian.net`)
+
+- **Linked PR:** [`agentaudit-demo#4`](https://github.com/pranavvb26-lang/agentaudit-demo/pull/4) (`MERGED`)
+- **PR head SHA:** `587642abed9bd3c27601a7545d43930cfe807228`
+- **CI run:** [`test` CheckRun `156909205520` (`success`)](https://github.com/pranavvb26-lang/agentaudit-demo/actions/runs/50839960151/job/156909205520)
+- **Jira issue panel result:** `VERIFIED`, `2/2` acceptance criteria.
+- **Production Rovo Forge log result (`audit-work-item`):** `VERIFIED`, `2/2` acceptance criteria (`ok: true`, `mode: "full"`, `githubConfigured: true`, `verified: 2`, `missing: 0`, `contradicted: 0`, `needsReview: 0`, `claimCheckCount: 6`, `evidenceCount: 3`, `sourceErrors: []`), invocation `a8e0ce54-7a3a-492a-98e8-99251169ad05` at `2026-12-21T17:16:35.270Z` (`2026-12-21 22:46:35 IST`, after remote link ID `10000` was created around `21:54 IST`). *(The sanitized log records aggregate counts only and does not enumerate individual C1–C6 or evidence items.)*
+- **External MCP end-to-end result (`MCP Inspector CLI`):**
+  - Endpoint: `https://mcp.atlassian.com/forge/3276299c-6d01-49a1-ac5d-1795ef670f3d`
+  - OAuth authorization completed; `tools/list` discovered `audit-work-item` with required `issueKey` string input; `tools/call` audited `KAN-4` (proves external MCP endpoint authentication, tool discovery, and invocation via MCP Inspector CLI; other clients such as Claude Code are not claimed as verified).
+  - Result: `overall: VERIFIED`, `verified: 2`, `missing: 0`, `contradicted: 0`, `needsReview: 0`, `sourceErrors: []` (`generatedAt`: `2026-12-21T18:45:53.377Z`).
+  - Correlated production Forge log: invocation `e2174d4b-a261-4c0b-859a-0ef923e2642b` at `2026-12-21T18:45:55.155Z` (`+1.778s`, matching action, issue key, status, counts, and empty `sourceErrors`). *(Qualification: the sanitized Forge log does not explicitly record the external caller identity, so correlation is based on timestamp and report fields.)*
+- **Issue status:** `KAN-4` remains in `To Do`.
+- **`C6` (`completion_claim`):** `MISSING` because no relevant completion claim existed in Jira comments.
+- **Independent panel verification:** Sampada independently confirmed the production Jira issue panel returned `VERIFIED`, `2/2` acceptance criteria, matching Rovo.
+
 ### Manual Issue Creation Fallback
 
 If no sample-data helper is available, create demo issues manually:
@@ -128,6 +162,12 @@ If no sample-data helper is available, create demo issues manually:
 3. Add a Jira remote link pointing to the GitHub pull request URL (`https://github.com/<owner>/<repo>/pull/<number>`).
 4. Put the exact Jira issue key in the PR **title or body** (not only the branch name).
 5. For an open `INCOMPLETE` demo issue, avoid adding unnegated comments claiming the work was `merged`, `shipped`, `deployed`, or `released`, or delivery contradiction logic will report `FAILED`.
+
+## Privacy Policy
+
+The public privacy policy for AgentAudit is published via GitHub Pages (`main` / `/docs`) at:
+
+[https://pranavvb26-lang.github.io/AiAudit/privacy-policy.html](https://pranavvb26-lang.github.io/AiAudit/privacy-policy.html)
 
 ## Limitations
 
